@@ -46,31 +46,52 @@ The course covers the following topics:
 - Providing data-driven recommendations.
 
 ---
+## 📂 Repository Structure
 
-## 📁 Repository Structure
+Each Team should create a separate folder inside the `Projects` directory.
 
-The repository is organized as follows:
-
-DSS-Projects/
+```text
+DSS-Projects-2026-2027/
 │
 ├── README.md
 │
-├── Project-01/
-│   ├── dataset/
-│   ├── database/
-│   ├── src/
-│   ├── report/
-│   └── README.md
-│
-├── Project-02/
-    ├── dataset/
-    ├── database/
-    ├── src/
-    ├── report/
-    └── README.md
-
+└── Projects/
+    ├── Team-Name-1/
+    │   ├── README.md
+    │   ├── src/
+    │   └── dataset
+    |   ├── database/
+    |   ├── report/
+    │
+    ├── Team-Name-2/
+    │   ├── README.md
+    │   ├── src/
+    │   └── dataset
+    |   ├── database/
+    |   ├── report/
+    │
+    └── ...
 ```
 
+## 🚀 How to Submit Your Project
+
+Students are welcome to contribute their projects by following these steps:
+
+1. **Fork this repository:** Click the Fork button at the top of this GitHub page to create your own copy.
+
+2. **Clone your fork:**
+
+   ```bash
+   git clone https://github.com/YOUR-USERNAME/IR-Student-Projects.git
+   ```
+
+3. **Create your project folder:** Navigate to the `Projects` directory and create a folder using your name or project name.
+
+4. **Add your project files:** Include your source code, documentation, required dependencies, and any other relevant resources.
+
+5. **Create a Pull Request:** Push your changes to your fork and open a Pull Request to the original repository.
+
+6. **Wait for review:** Your submission will be reviewed before being merged into the main repository.
 ## ⚙️ Project Requirements
 
 Every project must include the following components:

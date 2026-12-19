@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Inventory Replenishment DSS</title>
+
+  <!-- External Stylesheets (Project Directory Structure) -->
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+
+  <!-- External Visualization Libraries (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js" defer></script>
+
+  <!-- Project Scripts (Unified Module Order) -->
+  <script src="js/config/constants.js" defer></script>
+  <script src="js/engine/olapEngine.js" defer></script>
+  <script src="js/engine/decisionEngine.js" defer></script>
+  <script src="js/charts/staticCharts.js" defer></script>
+  <script src="js/charts/dynamicBuilder.js" defer></script>
+  <script src="js/charts/cubeVisualizer.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <!-- Backdrop for Collapsible Sidebar Drawer -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <!-- Collapsible Sidebar Drawer -->
+  <aside id="sidebar-drawer" class="sidebar-drawer" aria-label="Dashboard Navigation Drawer">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <span class="sidebar-title">Smart Inventory DSS</span>
+        <span class="sidebar-subtitle">2026</span>
+      </div>
+      <button
+        type="button"
+        id="btn-close-sidebar"
+        class="btn-close-sidebar"
+        aria-label="Close navigation drawer"
+      >
+        ×
+      </button>
+    </div>
+
+    <nav class="sidebar-nav" role="navigation" aria-label="Dashboard Sections">
+      <button
+        type="button"
+        id="tab-overview"
+        class="nav-item active"
+        data-section="section-overview"
+        aria-controls="section-overview"
+        aria-selected="true"
+      >
+        <span class="nav-step">1</span>
+        <span class="nav-label">Overview & Analytics</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-olap-cube"
+        class="nav-item"
+        data-section="section-olap-cube"
+        aria-controls="section-olap-cube"
+        aria-selected="false"
+      >
+        <span class="nav-step">2</span>
+        <span class="nav-label">SQL & 3D OLAP Cube</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-decision-model"
+        class="nav-item"
+        data-section="section-decision-model"
+        aria-controls="section-decision-model"
+        aria-selected="false"
+      >
+        <span class="nav-step">3</span>
+        <span class="nav-label">Decision Modeling & Payoff</span>
+      </button>
+
+      <button
+        type="button"
+        id="tab-recommendations"
+        class="nav-item"
+        data-section="section-recommendations"
+        aria-controls="section-recommendations"
+        aria-selected="false"
+      >
+        <span class="nav-step">4</span>
+        <span class="nav-label">Management Recommendations</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="dataset-summary-box">
+        <p class="dataset-meta-line">Dataset: <strong>smart_inventory_dataset.csv</strong></p>
+        <p class="dataset-meta-line">Records: <strong>240</strong> | Year: <strong>2026</strong></p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Application Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Top Header Bar -->
+    <header id="top-header" class="top-header">
+      <div class="header-top-row">
+        <div class="header-start">
+          <button
+            type="button"
+            id="btn-toggle-sidebar"
+            class="btn-toggle-sidebar"
+            aria-label="Toggle navigation drawer"
+            aria-expanded="false"
+            aria-controls="sidebar-drawer"
+          >
+            <span class="hamburger-lines" aria-hidden="true">☰</span>
+          </button>
+
+          <div class="header-titles">
+            <h1 id="page-title" class="page-title">Smart Inventory Replenishment DSS</h1>
+            <p id="page-subtitle" class="page-subtitle">
+              Decision Support System for Inventory Replenishment (240 Records • 2026)
+            </p>
+          </div>
+        </div>
+
+        <div id="header-badges" class="header-badges">
+          <span class="badge-pill badge-records">240 Records (2026)</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global KPI Header Strip -->
+    <section id="kpi-header" class="kpi-section" aria-label="Key Performance Indicators">
+      <div class="kpi-grid">
+        <article id="card-total-revenue" class="kpi-card kpi-blue">
+          <div class="kpi-label">Total Revenue</div>
+          <div id="kpi-total-revenue" class="kpi-value">2,214,650</div>
+          <div class="kpi-subtext">Total sales revenue across 2026</div>
+        </article>
+
+        <article id="card-total-units" class="kpi-card kpi-blue">
+          <div class="kpi-label">Total Units</div>
+          <div id="kpi-total-units" class="kpi-value">41,255 Units</div>
+          <div class="kpi-subtext">Total units sold across all branches</div>
+        </article>
+
+        <article id="card-top-product" class="kpi-card kpi-green">
+          <div class="kpi-label">Top Product</div>
+          <div id="kpi-top-product" class="kpi-value">Portable SSD 1TB (543,875)</div>
+          <div id="kpi-top-product-units" class="kpi-subtext">Top units sold: USB-C Multiport Hub (8,510)</div>
+        </article>
+
+        <article id="card-top-store" class="kpi-card kpi-green">
+          <div class="kpi-label">Top Store</div>
+          <div id="kpi-top-store" class="kpi-value">Cairo Branch (638,675)</div>
+          <div class="kpi-subtext">Total units: 12,050 Units</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Main Dynamic Sections Container -->
+    <main id="main-content" class="main-content">
+      <!-- =========================================================
+           SECTION 1: Overview & Analytics (tab-overview)
+      ========================================================= -->
+      <section
+        id="section-overview"
+        class="dashboard-section active"
+        aria-labelledby="tab-overview"
+      >
+        <div class="section-header">
+          <h2>1. Overview & Analytics</h2>
+          <p>Overall performance across products, stores, regions, and monthly trends with a dynamic chart builder</p>
+        </div>
+
+        <!-- Static Charts Grid -->
+        <div class="charts-grid static-charts-grid">
+          <article class="panel-card chart-card">
+            <div class="panel-header">
+              <h3>Product Revenue & Profit Comparison (6 Products)</h3>
+              <span class="panel-tag">Bar Chart</span>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="chart-static-product-revenue"></canvas>
+            </div>
+          </article>
+
+          <article class="panel-card chart-card">
+            <div class="panel-header">
+              <h3>Sales Distribution by Store & Region</h3>
+              <span class="panel-tag">Doughnut / Bar</span>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="chart-static-store-region"></canvas>
+            </div>
+          </article>
+
+          <article class="panel-card chart-card chart-card-wide">
+            <div class="panel-header">
+              <h3>Monthly Sales Trend (2026-01 to 2026-11)</h3>
+              <span class="panel-tag">Line Chart • Peak 2026-07: 4,480 Units</span>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="chart-static-monthly-trend"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- Dynamic Chart Builder -->
+        <article id="dynamic-chart-builder" class="panel-card dynamic-builder-card">
+          <div class="panel-header">
+            <h3>Dynamic Chart Builder</h3>
+            <span class="panel-tag">Instant Update</span>
+          </div>
+
+          <div class="builder-controls">
+            <div class="form-group">
+              <label for="select-x-axis">X-Axis Dimension</label>
+              <select id="select-x-axis" class="form-control">
+                <option value="product_name">Product</option>
+                <option value="category">Category</option>
+                <option value="store_name">Store Branch</option>
+                <option value="region">Region</option>
+                <option value="quarter">Quarter</option>
+                <option value="month">Month</option>
+                <option value="demand_regime">Demand Regime</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-y-axis">Y-Axis Metric</label>
+              <select id="select-y-axis" class="form-control">
+                <option value="total_revenue">Total Revenue</option>
+                <option value="total_units">Total Units</option>
+                <option value="gross_profit">Gross Profit</option>
+                <option value="avg_units">Avg Units</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-chart-type">Chart Type</label>
+              <select id="select-chart-type" class="form-control">
+                <option value="bar">Bar</option>
+                <option value="line">Line</option>
+                <option value="pie">Pie</option>
+                <option value="polarArea">Polar Area</option>
+              </select>
+            </div>
+
+            <div class="form-group form-group-action">
+              <label class="sr-only" for="btn-generate-chart">Generate Chart</label>
+              <button type="button" id="btn-generate-chart" class="btn-primary">
+                Generate Chart
+              </button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper dynamic-canvas-wrapper">
+            <canvas id="chart-dynamic-output"></canvas>
+          </div>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           SECTION 2: SQL & 3D OLAP Cube (tab-olap-cube)
+      ========================================================= -->
+      <section
+        id="section-olap-cube"
+        class="dashboard-section"
+        aria-labelledby="tab-olap-cube"
+      >
+        <div class="section-header">
+          <h2>2. SQL & 3D OLAP Cube</h2>
+          <p>Explore Products, Stores, and Quarters dimensions, execute OLAP operations, and inspect SQL queries</p>
+        </div>
+
+        <div class="olap-layout">
+          <!-- 3D OLAP Cube Container -->
+          <article class="panel-card cube-panel">
+            <div class="panel-header" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+              <div>
+                <h3>Interactive 3D OLAP Cube</h3>
+                <span class="panel-tag">X: Products | Y: Stores | Z: Quarters</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <label for="select-cube-mode" style="font-size:0.85rem;">View Style:</label>
+                <select id="select-cube-mode" class="form-control" style="width:auto;padding:4px 8px;">
+                  <option value="scatter3d" selected>3D Scatter Nodes</option>
+                  <option value="surface_mesh">3D Surface / Mesh</option>
+                  <option value="heatmap">2D Heatmap Matrix</option>
+                </select>
+                <button type="button" id="btn-reset-cube-view" class="btn-secondary" style="padding:4px 10px;">Reset View</button>
+              </div>
+            </div>
+            <div id="olap-3d-cube" class="olap-3d-cube" aria-label="3D OLAP Sales Cube"></div>
+            <div id="olap-cube-cell-details" class="cube-cell-details">
+              Click any point or cell inside the 3D cube to inspect sales and revenue details for that intersection.
+            </div>
+          </article>
+
+          <!-- OLAP Operations & SQL Viewer -->
+          <article class="panel-card olap-controls-panel">
+            <div class="panel-header">
+              <h3>OLAP Operations & SQL Query Preview</h3>
+              <span class="panel-tag">Roll-up • Drill-down • Slice • Dice</span>
+            </div>
+
+            <div id="olap-operations-buttons" class="olap-buttons-grid">
+              <button type="button" id="btn-olap-rollup" class="btn-olap" data-operation="rollup">
+                Roll-up (Regions & Quarters)
+              </button>
+              <button type="button" id="btn-olap-drilldown" class="btn-olap" data-operation="drilldown">
+                Drill-down (Q3 to Months)
+              </button>
+              <button type="button" id="btn-olap-slice" class="btn-olap" data-operation="slice">
+                Slice (Greater Cairo)
+              </button>
+              <button type="button" id="btn-olap-dice" class="btn-olap" data-operation="dice">
+                Dice (Sub-cube Filter)
+              </button>
+            </div>
+
+            <div class="sql-preview-box">
+              <div class="sql-preview-header">
+                <span>Generated SQL Query</span>
+              </div>
+              <pre id="sql-query-preview" class="sql-query-preview"><code>SELECT region, quarter, SUM(units_sold) AS total_units, SUM(units_sold * unit_price) AS total_revenue
+FROM smart_inventory_dataset
+GROUP BY region, quarter;</code></pre>
+            </div>
+
+            <div class="olap-results-box">
+              <h4>OLAP Query Results</h4>
+              <div class="table-responsive">
+                <table id="table-olap-results" class="data-table olap-table">
+                  <thead>
+                    <tr>
+                      <th>Dimension / Group</th>
+                      <th>Total Units</th>
+                      <th>Total Revenue</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 3: Decision Modeling & Payoff (tab-decision-model)
+      ========================================================= -->
+      <section
+        id="section-decision-model"
+        class="dashboard-section"
+        aria-labelledby="tab-decision-model"
+      >
+        <div class="section-header">
+          <h2>3. Decision Modeling & Payoff</h2>
+          <p>Evaluate net payoffs under uncertainty, compare decision criteria, and run probability sensitivity analysis</p>
+        </div>
+
+        <!-- Scenario Controls -->
+        <article class="panel-card scenario-controls-card">
+          <div class="panel-header">
+            <h3>Order Scenario Controls</h3>
+            <span class="panel-tag">Payoff & What-If Parameters</span>
+          </div>
+
+          <div class="scenario-grid">
+            <div class="form-group">
+              <label for="select-decision-product">Select Product</label>
+              <select id="select-decision-product" class="form-control">
+                <option value="PRD-106">PRD-106: Portable SSD 1TB</option>
+                <option value="PRD-101">PRD-101: Wireless Mouse</option>
+                <option value="PRD-102">PRD-102: Mechanical Keyboard</option>
+                <option value="PRD-103">PRD-103: USB-C Multiport Hub</option>
+                <option value="PRD-104">PRD-104: Noise-Cancelling Headset</option>
+                <option value="PRD-105">PRD-105: 1080p HD Webcam</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="select-decision-store">Select Store / Average</label>
+              <select id="select-decision-store" class="form-control">
+                <option value="ALL">All Stores Average</option>
+                <option value="ST-01">Cairo Branch</option>
+                <option value="ST-02">Giza Branch</option>
+                <option value="ST-03">Alex Branch</option>
+                <option value="ST-04">Mansoura Branch</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="input-order-quantities">Order Quantities</label>
+              <input
+                type="text"
+                id="input-order-quantities"
+                class="form-control"
+                value="100, 150, 200, 250, 300"
+                placeholder="e.g., 100, 150, 200, 250, 300"
+              />
+            </div>
+
+            <div class="form-group form-group-action">
+              <label class="sr-only" for="btn-update-matrix">Update Matrix</label>
+              <button type="button" id="btn-update-matrix" class="btn-primary">
+                Update Matrix
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Payoff Matrix Table -->
+        <article class="panel-card payoff-matrix-card">
+          <div class="panel-header">
+            <h3>Interactive Payoff Matrix</h3>
+            <span class="panel-tag">Net Profit Formula</span>
+          </div>
+
+          <div class="table-responsive">
+            <table id="table-payoff-matrix" class="data-table payoff-table">
+              <thead>
+                <tr>
+                  <th>Order Qty</th>
+                  <th>Low Demand</th>
+                  <th>Medium Demand</th>
+                  <th>High Demand</th>
+                  <th>Maximin</th>
+                  <th>Maximax</th>
+                  <th>Max Regret</th>
+                  <th>EMV</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- Decision Criteria Comparison Cards -->
+        <div id="decision-criteria-cards" class="criteria-grid">
+          <article id="card-criterion-maximin" class="panel-card criterion-card">
+            <div class="criterion-header">
+              <h4>Maximin</h4>
+              <span class="criterion-badge">Conservative</span>
+            </div>
+            <p class="criterion-desc">Selects the order quantity that maximizes the worst-case payoff.</p>
+            <div id="result-maximin" class="criterion-result">—</div>
+          </article>
+
+          <article id="card-criterion-maximax" class="panel-card criterion-card">
+            <div class="criterion-header">
+              <h4>Maximax</h4>
+              <span class="criterion-badge">Optimistic</span>
+            </div>
+            <p class="criterion-desc">Selects the order quantity that maximizes the best-case payoff.</p>
+            <div id="result-maximax" class="criterion-result">—</div>
+          </article>
+
+          <article id="card-criterion-minimax-regret" class="panel-card criterion-card">
+            <div class="criterion-header">
+              <h4>Minimax Regret</h4>
+              <span class="criterion-badge">Min Worst Regret</span>
+            </div>
+            <p class="criterion-desc">Computes the regret table and selects the alternative with the lowest maximum regret.</p>
+            <div id="result-minimax-regret" class="criterion-result">—</div>
+          </article>
+
+          <article id="card-criterion-emv" class="panel-card criterion-card">
+            <div class="criterion-header">
+              <h4>EMV</h4>
+              <span class="criterion-badge">Expected Monetary Value</span>
+            </div>
+            <p class="criterion-desc">Calculates the probability-weighted expected payoff across demand states.</p>
+            <div id="result-emv" class="criterion-result">—</div>
+          </article>
+        </div>
+
+        <!-- What-If Probability Sensitivity Sliders & EMV Chart -->
+        <div class="sensitivity-grid">
+          <article id="what-if-sliders-panel" class="panel-card sliders-card">
+            <div class="panel-header">
+              <h3>What-If Probability Sensitivity Sliders</h3>
+              <button type="button" id="btn-reset-probabilities" class="btn-secondary">
+                Reset Historical Probabilities
+              </button>
+            </div>
+
+            <div class="sliders-list">
+              <div class="slider-item">
+                <div class="slider-label-row">
+                  <label for="slider-prob-low">Low Demand Probability</label>
+                  <span id="value-prob-low" class="slider-value">26.7%</span>
+                </div>
+                <input
+                  type="range"
+                  id="slider-prob-low"
+                  class="prob-slider"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="26.7"
+                />
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-label-row">
+                  <label for="slider-prob-medium">Medium Demand Probability</label>
+                  <span id="value-prob-medium" class="slider-value">43.3%</span>
+                </div>
+                <input
+                  type="range"
+                  id="slider-prob-medium"
+                  class="prob-slider"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="43.3"
+                />
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-label-row">
+                  <label for="slider-prob-high">High Demand Probability</label>
+                  <span id="value-prob-high" class="slider-value">30.0%</span>
+                </div>
+                <input
+                  type="range"
+                  id="slider-prob-high"
+                  class="prob-slider"
+                  min="0"
+                  max="100"
+                  step="0.1"
+                  value="30.0"
+                />
+              </div>
+            </div>
+
+            <div id="probability-total-indicator" class="probability-total">
+              Total Probability: <strong id="total-probability-value">100.0%</strong>
+            </div>
+          </article>
+
+          <article class="panel-card emv-chart-card">
+            <div class="panel-header">
+              <h3>Live EMV by Order Alternative</h3>
+              <span class="panel-tag">Sensitivity Chart</span>
+            </div>
+            <div class="canvas-wrapper">
+              <canvas id="chart-decision-emv"></canvas>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SECTION 4: Management Recommendations (tab-recommendations)
+      ========================================================= -->
+      <section
+        id="section-recommendations"
+        class="dashboard-section"
+        aria-labelledby="tab-recommendations"
+      >
+        <div class="section-header">
+          <h2>4. Management Recommendations</h2>
+          <p>Actionable replenishment recommendations by product and store, plus trade-off analysis across decision criteria</p>
+        </div>
+
+        <article id="executive-recommendation-summary" class="panel-card recommendation-summary-card">
+          <div class="panel-header">
+            <h3>Executive Recommendation Summary</h3>
+            <span class="panel-tag">Decision Support Output</span>
+          </div>
+          <div id="recommendation-executive-content" class="recommendation-content"></div>
+        </article>
+
+        <div class="recommendations-grid">
+          <article id="product-recommendations-panel" class="panel-card">
+            <div class="panel-header">
+              <h3>Recommended Order Quantity by Product</h3>
+              <span class="panel-tag">By Product</span>
+            </div>
+            <div id="recommendation-by-product" class="recommendation-list"></div>
+          </article>
+
+          <article id="store-recommendations-panel" class="panel-card">
+            <div class="panel-header">
+              <h3>Recommended Replenishment by Store</h3>
+              <span class="panel-tag">By Store</span>
+            </div>
+            <div id="recommendation-by-store" class="recommendation-list"></div>
+          </article>
+        </div>
+
+        <article id="criteria-tradeoffs-panel" class="panel-card tradeoffs-card">
+          <div class="panel-header">
+            <h3>Why Criteria Differ (Maximin, Maximax, Minimax Regret, EMV)</h3>
+            <span class="panel-tag">Cost & Risk Trade-offs</span>
+          </div>
+          <div id="recommendation-tradeoffs-explanation" class="recommendation-content"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

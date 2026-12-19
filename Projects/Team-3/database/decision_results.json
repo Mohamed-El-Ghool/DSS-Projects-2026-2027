@@ -1,0 +1,1047 @@
+{
+ "probabilities": {
+  "High": 0.3,
+  "Low": 0.2667,
+  "Medium": 0.4333
+ },
+ "results": [
+  {
+   "product_id": "PRD-101",
+   "product_name": "Wireless Mouse",
+   "product": {
+    "unit_price": 25.0,
+    "unit_cost": 15.0,
+    "holding_cost": 2.0,
+    "stockout_penalty": 5.0,
+    "salvage_value": 7.5
+   },
+   "demands": {
+    "High": 280.0,
+    "Low": 106.4,
+    "Medium": 190.0
+   },
+   "evaluation": {
+    "rows": [
+     {
+      "orderQty": 100.0,
+      "payoffs": {
+       "Low": 968.18,
+       "Medium": 550.0,
+       "High": 100.0
+      },
+      "regrets": {
+       "Low": 8.18,
+       "Medium": 1330.0,
+       "High": 2660.0
+      },
+      "minPayoff": 100.0,
+      "maxPayoff": 968.18,
+      "maxRegret": 2660.0,
+      "emv": 526.53
+     },
+     {
+      "orderQty": 150.0,
+      "payoffs": {
+       "Low": 976.36,
+       "Medium": 1300.0,
+       "High": 850.0
+      },
+      "regrets": {
+       "Low": 0.0,
+       "Medium": 580.0,
+       "High": 1910.0
+      },
+      "minPayoff": 850.0,
+      "maxPayoff": 1300.0,
+      "maxRegret": 1910.0,
+      "emv": 1078.69
+     },
+     {
+      "orderQty": 200.0,
+      "payoffs": {
+       "Low": 876.36,
+       "Medium": 1880.0,
+       "High": 1600.0
+      },
+      "regrets": {
+       "Low": 100.0,
+       "Medium": 0.0,
+       "High": 1160.0
+      },
+      "minPayoff": 876.36,
+      "maxPayoff": 1880.0,
+      "maxRegret": 1160.0,
+      "emv": 1528.33
+     },
+     {
+      "orderQty": 250.0,
+      "payoffs": {
+       "Low": 776.36,
+       "Medium": 1780.0,
+       "High": 2350.0
+      },
+      "regrets": {
+       "Low": 200.0,
+       "Medium": 100.0,
+       "High": 410.0
+      },
+      "minPayoff": 776.36,
+      "maxPayoff": 2350.0,
+      "maxRegret": 410.0,
+      "emv": 1683.33
+     },
+     {
+      "orderQty": 300.0,
+      "payoffs": {
+       "Low": 676.36,
+       "Medium": 1680.0,
+       "High": 2760.0
+      },
+      "regrets": {
+       "Low": 300.0,
+       "Medium": 200.0,
+       "High": 0.0
+      },
+      "minPayoff": 676.36,
+      "maxPayoff": 2760.0,
+      "maxRegret": 300.0,
+      "emv": 1736.33
+     }
+    ],
+    "maximinWinner": {
+     "orderQty": 200.0,
+     "payoffs": {
+      "Low": 876.36,
+      "Medium": 1880.0,
+      "High": 1600.0
+     },
+     "regrets": {
+      "Low": 100.0,
+      "Medium": 0.0,
+      "High": 1160.0
+     },
+     "minPayoff": 876.36,
+     "maxPayoff": 1880.0,
+     "maxRegret": 1160.0,
+     "emv": 1528.33
+    },
+    "maximaxWinner": {
+     "orderQty": 300.0,
+     "payoffs": {
+      "Low": 676.36,
+      "Medium": 1680.0,
+      "High": 2760.0
+     },
+     "regrets": {
+      "Low": 300.0,
+      "Medium": 200.0,
+      "High": 0.0
+     },
+     "minPayoff": 676.36,
+     "maxPayoff": 2760.0,
+     "maxRegret": 300.0,
+     "emv": 1736.33
+    },
+    "minimaxRegretWinner": {
+     "orderQty": 300.0,
+     "payoffs": {
+      "Low": 676.36,
+      "Medium": 1680.0,
+      "High": 2760.0
+     },
+     "regrets": {
+      "Low": 300.0,
+      "Medium": 200.0,
+      "High": 0.0
+     },
+     "minPayoff": 676.36,
+     "maxPayoff": 2760.0,
+     "maxRegret": 300.0,
+     "emv": 1736.33
+    },
+    "emvWinner": {
+     "orderQty": 300.0,
+     "payoffs": {
+      "Low": 676.36,
+      "Medium": 1680.0,
+      "High": 2760.0
+     },
+     "regrets": {
+      "Low": 300.0,
+      "Medium": 200.0,
+      "High": 0.0
+     },
+     "minPayoff": 676.36,
+     "maxPayoff": 2760.0,
+     "maxRegret": 300.0,
+     "emv": 1736.33
+    }
+   }
+  },
+  {
+   "product_id": "PRD-102",
+   "product_name": "Mechanical Keyboard",
+   "product": {
+    "unit_price": 60.0,
+    "unit_cost": 38.0,
+    "holding_cost": 4.0,
+    "stockout_penalty": 10.0,
+    "salvage_value": 19.0
+   },
+   "demands": {
+    "High": 224.1,
+    "Low": 93.8,
+    "Medium": 156.8
+   },
+   "evaluation": {
+    "rows": [
+     {
+      "orderQty": 100.0,
+      "payoffs": {
+       "Low": 2037.5,
+       "Medium": 1632.35,
+       "High": 959.09
+      },
+      "regrets": {
+       "Low": 0.0,
+       "Medium": 1643.53,
+       "High": 3867.27
+      },
+      "minPayoff": 959.09,
+      "maxPayoff": 2037.5,
+      "maxRegret": 3867.27,
+      "emv": 1538.43
+     },
+     {
+      "orderQty": 150.0,
+      "payoffs": {
+       "Low": 1837.5,
+       "Medium": 3232.35,
+       "High": 2559.09
+      },
+      "regrets": {
+       "Low": 200.0,
+       "Medium": 43.53,
+       "High": 2267.27
+      },
+      "minPayoff": 1837.5,
+      "maxPayoff": 3232.35,
+      "maxRegret": 2267.27,
+      "emv": 2658.37
+     },
+     {
+      "orderQty": 200.0,
+      "payoffs": {
+       "Low": 1637.5,
+       "Medium": 3275.88,
+       "High": 4159.09
+      },
+      "regrets": {
+       "Low": 400.0,
+       "Medium": 0.0,
+       "High": 667.27
+      },
+      "minPayoff": 1637.5,
+      "maxPayoff": 4159.09,
+      "maxRegret": 667.27,
+      "emv": 3103.89
+     },
+     {
+      "orderQty": 250.0,
+      "payoffs": {
+       "Low": 1437.5,
+       "Medium": 3075.88,
+       "High": 4826.36
+      },
+      "regrets": {
+       "Low": 600.0,
+       "Medium": 200.0,
+       "High": 0.0
+      },
+      "minPayoff": 1437.5,
+      "maxPayoff": 4826.36,
+      "maxRegret": 600.0,
+      "emv": 3164.07
+     },
+     {
+      "orderQty": 300.0,
+      "payoffs": {
+       "Low": 1237.5,
+       "Medium": 2875.88,
+       "High": 4626.36
+      },
+      "regrets": {
+       "Low": 800.0,
+       "Medium": 400.0,
+       "High": 200.0
+      },
+      "minPayoff": 1237.5,
+      "maxPayoff": 4626.36,
+      "maxRegret": 800.0,
+      "emv": 2964.07
+     }
+    ],
+    "maximinWinner": {
+     "orderQty": 150.0,
+     "payoffs": {
+      "Low": 1837.5,
+      "Medium": 3232.35,
+      "High": 2559.09
+     },
+     "regrets": {
+      "Low": 200.0,
+      "Medium": 43.53,
+      "High": 2267.27
+     },
+     "minPayoff": 1837.5,
+     "maxPayoff": 3232.35,
+     "maxRegret": 2267.27,
+     "emv": 2658.37
+    },
+    "maximaxWinner": {
+     "orderQty": 250.0,
+     "payoffs": {
+      "Low": 1437.5,
+      "Medium": 3075.88,
+      "High": 4826.36
+     },
+     "regrets": {
+      "Low": 600.0,
+      "Medium": 200.0,
+      "High": 0.0
+     },
+     "minPayoff": 1437.5,
+     "maxPayoff": 4826.36,
+     "maxRegret": 600.0,
+     "emv": 3164.07
+    },
+    "minimaxRegretWinner": {
+     "orderQty": 250.0,
+     "payoffs": {
+      "Low": 1437.5,
+      "Medium": 3075.88,
+      "High": 4826.36
+     },
+     "regrets": {
+      "Low": 600.0,
+      "Medium": 200.0,
+      "High": 0.0
+     },
+     "minPayoff": 1437.5,
+     "maxPayoff": 4826.36,
+     "maxRegret": 600.0,
+     "emv": 3164.07
+    },
+    "emvWinner": {
+     "orderQty": 250.0,
+     "payoffs": {
+      "Low": 1437.5,
+      "Medium": 3075.88,
+      "High": 4826.36
+     },
+     "regrets": {
+      "Low": 600.0,
+      "Medium": 200.0,
+      "High": 0.0
+     },
+     "minPayoff": 1437.5,
+     "maxPayoff": 4826.36,
+     "maxRegret": 600.0,
+     "emv": 3164.07
+    }
+   }
+  },
+  {
+   "product_id": "PRD-103",
+   "product_name": "USB-C Multiport Hub",
+   "product": {
+    "unit_price": 35.0,
+    "unit_cost": 20.0,
+    "holding_cost": 2.5,
+    "stockout_penalty": 6.0,
+    "salvage_value": 10.0
+   },
+   "demands": {
+    "High": 298.5,
+    "Low": 130.6,
+    "Medium": 207.1
+   },
+   "evaluation": {
+    "rows": [
+     {
+      "orderQty": 100.0,
+      "payoffs": {
+       "Low": 1316.67,
+       "Medium": 857.14,
+       "High": 309.0
+      },
+      "regrets": {
+       "Low": 593.05,
+       "Medium": 2142.86,
+       "High": 4164.75
+      },
+      "minPayoff": 309.0,
+      "maxPayoff": 1316.67,
+      "maxRegret": 4164.75,
+      "emv": 815.25
+     },
+     {
+      "orderQty": 150.0,
+      "payoffs": {
+       "Low": 1909.72,
+       "Medium": 1907.14,
+       "High": 1359.0
+      },
+      "regrets": {
+       "Low": 0.0,
+       "Medium": 1092.86,
+       "High": 3114.75
+      },
+      "minPayoff": 1359.0,
+      "maxPayoff": 1909.72,
+      "maxRegret": 3114.75,
+      "emv": 1743.39
+     },
+     {
+      "orderQty": 200.0,
+      "payoffs": {
+       "Low": 1784.72,
+       "Medium": 2957.14,
+       "High": 2409.0
+      },
+      "regrets": {
+       "Low": 125.0,
+       "Medium": 42.86,
+       "High": 2064.75
+      },
+      "minPayoff": 1784.72,
+      "maxPayoff": 2957.14,
+      "maxRegret": 2064.75,
+      "emv": 2480.01
+     },
+     {
+      "orderQty": 250.0,
+      "payoffs": {
+       "Low": 1659.72,
+       "Medium": 3000.0,
+       "High": 3459.0
+      },
+      "regrets": {
+       "Low": 250.0,
+       "Medium": 0.0,
+       "High": 1014.75
+      },
+      "minPayoff": 1659.72,
+      "maxPayoff": 3459.0,
+      "maxRegret": 1014.75,
+      "emv": 2780.25
+     },
+     {
+      "orderQty": 300.0,
+      "payoffs": {
+       "Low": 1534.72,
+       "Medium": 2875.0,
+       "High": 4473.75
+      },
+      "regrets": {
+       "Low": 375.0,
+       "Medium": 125.0,
+       "High": 0.0
+      },
+      "minPayoff": 1534.72,
+      "maxPayoff": 4473.75,
+      "maxRegret": 375.0,
+      "emv": 2997.17
+     }
+    ],
+    "maximinWinner": {
+     "orderQty": 200.0,
+     "payoffs": {
+      "Low": 1784.72,
+      "Medium": 2957.14,
+      "High": 2409.0
+     },
+     "regrets": {
+      "Low": 125.0,
+      "Medium": 42.86,
+      "High": 2064.75
+     },
+     "minPayoff": 1784.72,
+     "maxPayoff": 2957.14,
+     "maxRegret": 2064.75,
+     "emv": 2480.01
+    },
+    "maximaxWinner": {
+     "orderQty": 300.0,
+     "payoffs": {
+      "Low": 1534.72,
+      "Medium": 2875.0,
+      "High": 4473.75
+     },
+     "regrets": {
+      "Low": 375.0,
+      "Medium": 125.0,
+      "High": 0.0
+     },
+     "minPayoff": 1534.72,
+     "maxPayoff": 4473.75,
+     "maxRegret": 375.0,
+     "emv": 2997.17
+    },
+    "minimaxRegretWinner": {
+     "orderQty": 300.0,
+     "payoffs": {
+      "Low": 1534.72,
+      "Medium": 2875.0,
+      "High": 4473.75
+     },
+     "regrets": {
+      "Low": 375.0,
+      "Medium": 125.0,
+      "High": 0.0
+     },
+     "minPayoff": 1534.72,
+     "maxPayoff": 4473.75,
+     "maxRegret": 375.0,
+     "emv": 2997.17
+    },
+    "emvWinner": {
+     "orderQty": 300.0,
+     "payoffs": {
+      "Low": 1534.72,
+      "Medium": 2875.0,
+      "High": 4473.75
+     },
+     "regrets": {
+      "Low": 375.0,
+      "Medium": 125.0,
+      "High": 0.0
+     },
+     "minPayoff": 1534.72,
+     "maxPayoff": 4473.75,
+     "maxRegret": 375.0,
+     "emv": 2997.17
+    }
+   }
+  },
+  {
+   "product_id": "PRD-104",
+   "product_name": "Noise-Cancelling Headset",
+   "product": {
+    "unit_price": 85.0,
+    "unit_cost": 52.0,
+    "holding_cost": 5.5,
+    "stockout_penalty": 14.0,
+    "salvage_value": 26.0
+   },
+   "demands": {
+    "High": 198.8,
+    "Low": 83.0,
+    "Medium": 132.2
+   },
+   "evaluation": {
+    "rows": [
+     {
+      "orderQty": 100.0,
+      "payoffs": {
+       "Low": 2645.5,
+       "Medium": 2848.89,
+       "High": 1917.5
+      },
+      "regrets": {
+       "Low": 0.0,
+       "Medium": 1416.67,
+       "High": 4634.38
+      },
+      "minPayoff": 1917.5,
+      "maxPayoff": 2848.89,
+      "maxRegret": 4634.38,
+      "emv": 2515.23
+     },
+     {
+      "orderQty": 150.0,
+      "payoffs": {
+       "Low": 2370.5,
+       "Medium": 4265.56,
+       "High": 4267.5
+      },
+      "regrets": {
+       "Low": 275.0,
+       "Medium": 0.0,
+       "High": 2284.38
+      },
+      "minPayoff": 2370.5,
+      "maxPayoff": 4267.5,
+      "maxRegret": 2284.38,
+      "emv": 3760.73
+     },
+     {
+      "orderQty": 200.0,
+      "payoffs": {
+       "Low": 2095.5,
+       "Medium": 3990.56,
+       "High": 6551.88
+      },
+      "regrets": {
+       "Low": 550.0,
+       "Medium": 275.0,
+       "High": 0.0
+      },
+      "minPayoff": 2095.5,
+      "maxPayoff": 6551.88,
+      "maxRegret": 550.0,
+      "emv": 4253.54
+     },
+     {
+      "orderQty": 250.0,
+      "payoffs": {
+       "Low": 1820.5,
+       "Medium": 3715.56,
+       "High": 6276.88
+      },
+      "regrets": {
+       "Low": 825.0,
+       "Medium": 550.0,
+       "High": 275.0
+      },
+      "minPayoff": 1820.5,
+      "maxPayoff": 6276.88,
+      "maxRegret": 825.0,
+      "emv": 3978.54
+     },
+     {
+      "orderQty": 300.0,
+      "payoffs": {
+       "Low": 1545.5,
+       "Medium": 3440.56,
+       "High": 6001.88
+      },
+      "regrets": {
+       "Low": 1100.0,
+       "Medium": 825.0,
+       "High": 550.0
+      },
+      "minPayoff": 1545.5,
+      "maxPayoff": 6001.88,
+      "maxRegret": 1100.0,
+      "emv": 3703.54
+     }
+    ],
+    "maximinWinner": {
+     "orderQty": 150.0,
+     "payoffs": {
+      "Low": 2370.5,
+      "Medium": 4265.56,
+      "High": 4267.5
+     },
+     "regrets": {
+      "Low": 275.0,
+      "Medium": 0.0,
+      "High": 2284.38
+     },
+     "minPayoff": 2370.5,
+     "maxPayoff": 4267.5,
+     "maxRegret": 2284.38,
+     "emv": 3760.73
+    },
+    "maximaxWinner": {
+     "orderQty": 200.0,
+     "payoffs": {
+      "Low": 2095.5,
+      "Medium": 3990.56,
+      "High": 6551.88
+     },
+     "regrets": {
+      "Low": 550.0,
+      "Medium": 275.0,
+      "High": 0.0
+     },
+     "minPayoff": 2095.5,
+     "maxPayoff": 6551.88,
+     "maxRegret": 550.0,
+     "emv": 4253.54
+    },
+    "minimaxRegretWinner": {
+     "orderQty": 200.0,
+     "payoffs": {
+      "Low": 2095.5,
+      "Medium": 3990.56,
+      "High": 6551.88
+     },
+     "regrets": {
+      "Low": 550.0,
+      "Medium": 275.0,
+      "High": 0.0
+     },
+     "minPayoff": 2095.5,
+     "maxPayoff": 6551.88,
+     "maxRegret": 550.0,
+     "emv": 4253.54
+    },
+    "emvWinner": {
+     "orderQty": 200.0,
+     "payoffs": {
+      "Low": 2095.5,
+      "Medium": 3990.56,
+      "High": 6551.88
+     },
+     "regrets": {
+      "Low": 550.0,
+      "Medium": 275.0,
+      "High": 0.0
+     },
+     "minPayoff": 2095.5,
+     "maxPayoff": 6551.88,
+     "maxRegret": 550.0,
+     "emv": 4253.54
+    }
+   }
+  },
+  {
+   "product_id": "PRD-105",
+   "product_name": "1080p HD Webcam",
+   "product": {
+    "unit_price": 45.0,
+    "unit_cost": 27.0,
+    "holding_cost": 3.0,
+    "stockout_penalty": 8.0,
+    "salvage_value": 13.5
+   },
+   "demands": {
+    "High": 243.0,
+    "Low": 99.5,
+    "Medium": 166.7
+   },
+   "evaluation": {
+    "rows": [
+     {
+      "orderQty": 100.0,
+      "payoffs": {
+       "Low": 1789.5,
+       "Medium": 1266.67,
+       "High": 656.0
+      },
+      "regrets": {
+       "Low": 0.0,
+       "Medium": 1633.33,
+       "High": 3697.0
+      },
+      "minPayoff": 656.0,
+      "maxPayoff": 1789.5,
+      "maxRegret": 3697.0,
+      "emv": 1222.91
+     },
+     {
+      "orderQty": 150.0,
+      "payoffs": {
+       "Low": 1639.5,
+       "Medium": 2566.67,
+       "High": 1956.0
+      },
+      "regrets": {
+       "Low": 150.0,
+       "Medium": 333.33,
+       "High": 2397.0
+      },
+      "minPayoff": 1639.5,
+      "maxPayoff": 2566.67,
+      "maxRegret": 2397.0,
+      "emv": 2136.19
+     },
+     {
+      "orderQty": 200.0,
+      "payoffs": {
+       "Low": 1489.5,
+       "Medium": 2900.0,
+       "High": 3256.0
+      },
+      "regrets": {
+       "Low": 300.0,
+       "Medium": 0.0,
+       "High": 1097.0
+      },
+      "minPayoff": 1489.5,
+      "maxPayoff": 3256.0,
+      "maxRegret": 1097.0,
+      "emv": 2630.62
+     },
+     {
+      "orderQty": 250.0,
+      "payoffs": {
+       "Low": 1339.5,
+       "Medium": 2750.0,
+       "High": 4353.0
+      },
+      "regrets": {
+       "Low": 450.0,
+       "Medium": 150.0,
+       "High": 0.0
+      },
+      "minPayoff": 1339.5,
+      "maxPayoff": 4353.0,
+      "maxRegret": 450.0,
+      "emv": 2854.72
+     },
+     {
+      "orderQty": 300.0,
+      "payoffs": {
+       "Low": 1189.5,
+       "Medium": 2600.0,
+       "High": 4203.0
+      },
+      "regrets": {
+       "Low": 600.0,
+       "Medium": 300.0,
+       "High": 150.0
+      },
+      "minPayoff": 1189.5,
+      "maxPayoff": 4203.0,
+      "maxRegret": 600.0,
+      "emv": 2704.72
+     }
+    ],
+    "maximinWinner": {
+     "orderQty": 150.0,
+     "payoffs": {
+      "Low": 1639.5,
+      "Medium": 2566.67,
+      "High": 1956.0
+     },
+     "regrets": {
+      "Low": 150.0,
+      "Medium": 333.33,
+      "High": 2397.0
+     },
+     "minPayoff": 1639.5,
+     "maxPayoff": 2566.67,
+     "maxRegret": 2397.0,
+     "emv": 2136.19
+    },
+    "maximaxWinner": {
+     "orderQty": 250.0,
+     "payoffs": {
+      "Low": 1339.5,
+      "Medium": 2750.0,
+      "High": 4353.0
+     },
+     "regrets": {
+      "Low": 450.0,
+      "Medium": 150.0,
+      "High": 0.0
+     },
+     "minPayoff": 1339.5,
+     "maxPayoff": 4353.0,
+     "maxRegret": 450.0,
+     "emv": 2854.72
+    },
+    "minimaxRegretWinner": {
+     "orderQty": 250.0,
+     "payoffs": {
+      "Low": 1339.5,
+      "Medium": 2750.0,
+      "High": 4353.0
+     },
+     "regrets": {
+      "Low": 450.0,
+      "Medium": 150.0,
+      "High": 0.0
+     },
+     "minPayoff": 1339.5,
+     "maxPayoff": 4353.0,
+     "maxRegret": 450.0,
+     "emv": 2854.72
+    },
+    "emvWinner": {
+     "orderQty": 250.0,
+     "payoffs": {
+      "Low": 1339.5,
+      "Medium": 2750.0,
+      "High": 4353.0
+     },
+     "regrets": {
+      "Low": 450.0,
+      "Medium": 150.0,
+      "High": 0.0
+     },
+     "minPayoff": 1339.5,
+     "maxPayoff": 4353.0,
+     "maxRegret": 450.0,
+     "emv": 2854.72
+    }
+   }
+  },
+  {
+   "product_id": "PRD-106",
+   "product_name": "Portable SSD 1TB",
+   "product": {
+    "unit_price": 95.0,
+    "unit_cost": 65.0,
+    "holding_cost": 6.0,
+    "stockout_penalty": 15.0,
+    "salvage_value": 32.5
+   },
+   "demands": {
+    "High": 211.7,
+    "Low": 90.0,
+    "Medium": 144.2
+   },
+   "evaluation": {
+    "rows": [
+     {
+      "orderQty": 100.0,
+      "payoffs": {
+       "Low": 2640.0,
+       "Medium": 2336.84,
+       "High": 1325.0
+      },
+      "regrets": {
+       "Low": 0.0,
+       "Medium": 1954.74,
+       "High": 4795.0
+      },
+      "minPayoff": 1325.0,
+      "maxPayoff": 2640.0,
+      "maxRegret": 4795.0,
+      "emv": 2114.14
+     },
+     {
+      "orderQty": 150.0,
+      "payoffs": {
+       "Low": 2340.0,
+       "Medium": 4291.58,
+       "High": 3575.0
+      },
+      "regrets": {
+       "Low": 300.0,
+       "Medium": 0.0,
+       "High": 2545.0
+      },
+      "minPayoff": 2340.0,
+      "maxPayoff": 4291.58,
+      "maxRegret": 2545.0,
+      "emv": 3556.12
+     },
+     {
+      "orderQty": 200.0,
+      "payoffs": {
+       "Low": 2040.0,
+       "Medium": 3991.58,
+       "High": 5825.0
+      },
+      "regrets": {
+       "Low": 600.0,
+       "Medium": 300.0,
+       "High": 295.0
+      },
+      "minPayoff": 2040.0,
+      "maxPayoff": 5825.0,
+      "maxRegret": 600.0,
+      "emv": 4021.12
+     },
+     {
+      "orderQty": 250.0,
+      "payoffs": {
+       "Low": 1740.0,
+       "Medium": 3691.58,
+       "High": 6120.0
+      },
+      "regrets": {
+       "Low": 900.0,
+       "Medium": 600.0,
+       "High": 0.0
+      },
+      "minPayoff": 1740.0,
+      "maxPayoff": 6120.0,
+      "maxRegret": 900.0,
+      "emv": 3899.62
+     },
+     {
+      "orderQty": 300.0,
+      "payoffs": {
+       "Low": 1440.0,
+       "Medium": 3391.58,
+       "High": 5820.0
+      },
+      "regrets": {
+       "Low": 1200.0,
+       "Medium": 900.0,
+       "High": 300.0
+      },
+      "minPayoff": 1440.0,
+      "maxPayoff": 5820.0,
+      "maxRegret": 1200.0,
+      "emv": 3599.62
+     }
+    ],
+    "maximinWinner": {
+     "orderQty": 150.0,
+     "payoffs": {
+      "Low": 2340.0,
+      "Medium": 4291.58,
+      "High": 3575.0
+     },
+     "regrets": {
+      "Low": 300.0,
+      "Medium": 0.0,
+      "High": 2545.0
+     },
+     "minPayoff": 2340.0,
+     "maxPayoff": 4291.58,
+     "maxRegret": 2545.0,
+     "emv": 3556.12
+    },
+    "maximaxWinner": {
+     "orderQty": 250.0,
+     "payoffs": {
+      "Low": 1740.0,
+      "Medium": 3691.58,
+      "High": 6120.0
+     },
+     "regrets": {
+      "Low": 900.0,
+      "Medium": 600.0,
+      "High": 0.0
+     },
+     "minPayoff": 1740.0,
+     "maxPayoff": 6120.0,
+     "maxRegret": 900.0,
+     "emv": 3899.62
+    },
+    "minimaxRegretWinner": {
+     "orderQty": 200.0,
+     "payoffs": {
+      "Low": 2040.0,
+      "Medium": 3991.58,
+      "High": 5825.0
+     },
+     "regrets": {
+      "Low": 600.0,
+      "Medium": 300.0,
+      "High": 295.0
+     },
+     "minPayoff": 2040.0,
+     "maxPayoff": 5825.0,
+     "maxRegret": 600.0,
+     "emv": 4021.12
+    },
+    "emvWinner": {
+     "orderQty": 200.0,
+     "payoffs": {
+      "Low": 2040.0,
+      "Medium": 3991.58,
+      "High": 5825.0
+     },
+     "regrets": {
+      "Low": 600.0,
+      "Medium": 300.0,
+      "High": 295.0
+     },
+     "minPayoff": 2040.0,
+     "maxPayoff": 5825.0,
+     "maxRegret": 600.0,
+     "emv": 4021.12
+    }
+   }
+  }
+ ]
+}

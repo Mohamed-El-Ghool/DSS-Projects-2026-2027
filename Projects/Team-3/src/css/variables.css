@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Smart Inventory Replenishment DSS - Design Tokens & Semantic Color System
+   Course: IS431 Decision Support Systems
+   ========================================================================== */
+
+:root {
+  /* Semantic Color Variables */
+  --color-positive: #10B981;          /* Emerald green: high performance, profit, optimal choice */
+  --color-positive-light: #ECFDF5;    /* Light green tint for positive cells & highlights */
+  --color-positive-border: #6EE7B7;
+
+  --color-negative: #EF4444;          /* Coral red: low performance, loss, stockout penalty */
+  --color-negative-light: #FEF2F2;    /* Light red tint for negative cells & alerts */
+  --color-negative-border: #FCA5A5;
+
+  --color-warning: #F59E0B;           /* Amber: holding cost, medium risk, warning */
+  --color-warning-light: #FFFBEB;     /* Light amber tint */
+  --color-warning-border: #FCD34D;
+
+  --color-neutral-primary: #3B82F6;   /* Blue: baseline data, standard metrics, primary accents */
+  --color-neutral-light: #EFF6FF;     /* Light blue tint */
+  --color-neutral-border: #93C5FD;
+
+  /* Light Mode Surfaces & Borders */
+  --bg-canvas: #F8FAFC;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F1F5F9;
+  --bg-code: #0F172A;
+
+  --border-color: #E2E8F0;
+  --border-strong: #CBD5E1;
+
+  /* Typography Colors */
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+  --text-code: #E2E8F0;
+
+  /* Typography Scale & Fonts */
+  --font-sans: "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", Consolas, Monaco, monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+
+  /* Spacing & Layout Metrics */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --sidebar-width: 280px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+
+  /* Shadows & Transitions */
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 12px 24px -4px rgba(15, 23, 42, 0.14);
+
+  --transition-fast: 0.18s ease;
+  --transition-drawer: transform 0.3s ease;
+}

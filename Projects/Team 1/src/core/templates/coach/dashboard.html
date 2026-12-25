@@ -1,0 +1,81 @@
+{% extends "base.html" %}{% load static %}{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h3>Dashboard</h3>
+<p class="text-muted mb-3">Season form, squad fitness and the next decision, in one view.</p>
+
+{% if hero %}
+<section class="hero mb-3">
+  <div>
+    <div class="text-muted fw-semibold small">Next match</div>
+    <div class="opp">{{ hero.match.opponent_name }}</div>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <span class="chip"><i class="bi bi-calendar-event"></i>{{ hero.match.match_date|date:"D j M Y" }}</span>
+      <span class="chip"><i class="bi bi-geo-alt"></i>{{ hero.match.venue }}</span>
+      {% if hero.match.tournament_stage %}<span class="chip"><i class="bi bi-trophy"></i>{{ hero.match.tournament_stage }}</span>{% endif %}
+      <span class="chip"><i class="bi bi-lightning-charge"></i>{{ hero.opp.style }} style, {{ hero.opp.formation }}</span>
+      {% if hero.days > 0 %}<span class="chip"><i class="bi bi-hourglass-split"></i>in {{ hero.days }} day{{ hero.days|pluralize }}</span>
+      {% elif hero.days == 0 %}<span class="chip"><i class="bi bi-hourglass-split"></i>today</span>
+      {% else %}<span class="chip"><i class="bi bi-exclamation-circle"></i>date passed - result not entered</span>{% endif %}
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'lineup' %}?match_id={{ hero.match.match_id }}">Plan the line-up</a>
+      <a class="btn btn-outline-secondary" href="{% url 'opponents' %}">Scout {{ hero.match.opponent_name }}</a>
+    </div>
+  </div>
+  <div class="d-flex align-items-center gap-4 justify-content-md-end">
+    <div class="gauge">
+      <svg viewBox="0 0 168 168" role="img" aria-label="Win probability {{ hero.win }} percent">
+        <circle cx="84" cy="84" r="70" fill="none" stroke="var(--line)" stroke-width="12"/>
+        <circle cx="84" cy="84" r="70" fill="none" stroke="var(--brand)" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{ hero.dash }} 439.8" transform="rotate(-90 84 84)"/>
+        <text class="gv" x="84" y="90" text-anchor="middle">{{ hero.win|floatformat:0 }}%</text>
+        <text x="84" y="112" text-anchor="middle" font-size="11" fill="var(--muted)">win probability</text>
+      </svg>
+    </div>
+    <div class="small"><div class="text-muted">Best setup for this match</div><div class="fw-bold fs-4 num">{{ hero.formation }}</div><div class="fw-semibold">{{ hero.style }} plan</div>
+      <div class="text-muted mt-2">Picked by testing 9 formations x 3 playing styles against {{ hero.match.opponent_name }}.</div>
+      <div class="text-muted mt-1">General advice when the opponent is unknown: {{ d.recommended }}</div></div>
+  </div>
+</section>
+
+<div class="card mb-3"><div class="card-header d-flex justify-content-between"><span>Best setup for each upcoming match</span><span class="panel-sub align-self-center">chosen against each opponent, not one setup for all</span></div>
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Date</th><th>Opponent</th><th>Their style and shape</th><th>Venue</th><th>Best formation</th><th>Playing style</th><th>Win probability</th><th></th></tr></thead><tbody>
+    {% for r in per_match %}<tr><td>{{ r.match.match_date|date:"D j M" }}</td><td class="fw-semibold">{{ r.match.opponent_name }}</td>
+      <td>{{ r.opp.style }}, {{ r.opp.formation }}{% if not r.opp.scouted %} <span class="badge bg-secondary" title="Placeholder ratings - edit the profile">unscouted</span>{% endif %}</td><td>{{ r.match.venue }}</td>
+      <td class="num fs-5">{{ r.formation }}</td><td>{{ r.style }}</td><td class="num fs-5 fw-bold">{{ r.win|floatformat:0 }}%</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{% url 'lineup' %}?match_id={{ r.match.match_id }}">Open in Lab</a></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endif %}
+
+<div class="scoreboard mb-3">
+  <div class="tile"><div class="tile-l">Record</div><div class="tile-v">{{ s.won }}-{{ s.drawn }}-{{ s.lost }}</div>
+    <div class="tile-s"><span class="formdots">{% for r in s.form %}<span class="fd {{ r }}">{{ r }}</span>{% endfor %}</span></div></div>
+  <div class="tile"><div class="tile-l">Goals for : against</div><div class="tile-v">{{ s.gf }}<small> : </small>{{ s.ga }}</div><div class="tile-s">Difference {% if s.gd > 0 %}+{% endif %}{{ s.gd }}, {{ s.clean_sheets }} clean sheets</div><div class="spark-box"><canvas id="spGf"></canvas></div></div>
+  <div class="tile"><div class="tile-l">Win rate</div><div class="tile-v">{{ s.win_rate|floatformat:0 }}<small>%</small></div><div class="tile-s">{{ s.points }} points from {{ s.played }} matches</div></div>
+  <div class="tile"><div class="tile-l">Average rating</div><div class="tile-v">{{ s.avg_rating|floatformat:2 }}</div><div class="tile-s">Pass accuracy {{ s.pass_acc|floatformat:0 }}%</div><div class="spark-box"><canvas id="spRating"></canvas></div></div>
+  <div class="tile"><div class="tile-l">Squad readiness</div><div class="tile-v">{{ s.avg_ready|floatformat:1 }}</div><div class="tile-s">7-day average, out of 100</div></div>
+  <div class="tile"><div class="tile-l">Availability</div><div class="tile-v">{{ d.available }}<small> ready</small></div><div class="tile-s">{{ d.limited }} limited, {{ d.unavailable }} unavailable</div></div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-xl-7"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>Goals and rating by match</span><span class="panel-sub align-self-center">{{ s.gf_avg }} scored and {{ s.ga_avg }} conceded per match</span></div><div class="card-body"><div class="chart-box"><canvas id="goalsChart"></canvas></div></div></div></div>
+  <div class="col-xl-5"><div class="card h-100"><div class="card-header">Squad readiness and fatigue</div><div class="card-body"><div class="chart-box"><canvas id="trendChart"></canvas></div></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">Availability</div><div class="card-body"><div class="chart-box sm"><canvas id="availChart"></canvas></div></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">Average rating by position</div><div class="card-body"><div class="chart-box sm"><canvas id="posChart"></canvas></div></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-header">Readiness spread</div><div class="card-body"><div class="chart-box sm"><canvas id="distChart"></canvas></div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-3 col-md-6"><div class="card h-100"><div class="card-header">Top scorers</div><div class="card-body py-2">
+    {% for r in leaders.scorers %}<div class="rowbar"><span class="rk">{{ forloop.counter }}</span><div><a href="{% url 'player_profile' r.id %}">{{ r.name }}</a><div class="bar"><i style="width: {% widthratio r.goals leaders.scorers.0.goals 100 %}%"></i></div></div><span class="val">{{ r.goals }}</span></div>{% empty %}<span class="text-muted">No goals yet.</span>{% endfor %}</div></div></div>
+  <div class="col-lg-3 col-md-6"><div class="card h-100"><div class="card-header">Top assists</div><div class="card-body py-2">
+    {% for r in leaders.assists %}<div class="rowbar"><span class="rk">{{ forloop.counter }}</span><div><a href="{% url 'player_profile' r.id %}">{{ r.name }}</a><div class="bar"><i style="width: {% widthratio r.assists leaders.assists.0.assists 100 %}%"></i></div></div><span class="val">{{ r.assists }}</span></div>{% empty %}<span class="text-muted">No assists yet.</span>{% endfor %}</div></div></div>
+  <div class="col-lg-3 col-md-6"><div class="card h-100"><div class="card-header">Best rated <span class="panel-sub">5+ matches</span></div><div class="card-body py-2">
+    {% for r in leaders.rated %}<div class="rowbar"><span class="rk">{{ forloop.counter }}</span><div><a href="{% url 'player_profile' r.id %}">{{ r.name }}</a><div class="bar"><i style="width: {% widthratio r.rating 10 100 %}%"></i></div></div><span class="val">{{ r.rating|floatformat:2 }}</span></div>{% endfor %}</div></div></div>
+  <div class="col-lg-3 col-md-6"><div class="card h-100"><div class="card-header">Needs attention <span class="panel-sub">status only</span></div><ul class="list-group list-group-flush">
+    {% for p in d.attention %}<li class="list-group-item d-flex justify-content-between align-items-center"><span><a href="{% url 'player_profile' p.player_id %}" class="text-decoration-none" style="color:var(--ink)">{{ p.full_name }}</a> <small class="text-muted">{{ p.position }}</small>{% if p.pain %} <i class="bi bi-exclamation-triangle-fill" style="color:var(--warn)" title="Pain reported"></i>{% endif %}</span>{% include "partials/status.html" with s=p.status %}</li>{% empty %}<li class="list-group-item text-muted">Everyone is available.</li>{% endfor %}</ul></div></div>
+</div>
+{{ charts|json_script:"dash" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/dashboard.js' %}"></script>{% endblock %}

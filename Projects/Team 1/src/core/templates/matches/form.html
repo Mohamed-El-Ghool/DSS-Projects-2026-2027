@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Player{% endblock %}
+{% block content %}<h3>{{ title }}</h3>
+<form method="post" class="col-md-6">{% csrf_token %}
+  {% for f in form %}<div class="mb-3"><label class="form-label">{{ f.label }}</label>{{ f }}{% for e in f.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>{% endfor %}
+  {{ form.non_field_errors }}<button class="btn btn-primary">Save</button> <a class="btn btn-link" href="{% url 'matches' %}">Cancel</a>
+</form>
+<datalist id="stages"><option>Round 1</option><option>Round 2</option><option>Final</option><option>League Matchday 1</option><option>League Matchday 2</option><option>League Matchday 3</option></datalist>
+<datalist id="stages"><option value="Round 1"><option value="Round 2"><option value="Final"><option value="League Matchday 1"><option value="League Matchday 2"><option value="Quarter-final"><option value="Semi-final"></datalist>
+<script>document.querySelectorAll('form input:not([type=checkbox]),form select,form textarea').forEach(e=>e.classList.add(e.tagName=='SELECT'?'form-select':'form-control'));</script>
+{% endblock %}

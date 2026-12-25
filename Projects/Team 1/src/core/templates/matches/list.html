@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Matches{% endblock %}
+{% block content %}<div class="d-flex justify-content-between mb-3"><h3>Matches &amp; opponent analysis</h3>{% if is_analyst %}<a class="btn btn-primary" href="{% url 'match_create' %}">+ Add match</a>{% endif %}</div>
+<table class="table table-sm table-striped align-middle"><thead class="table-dark"><tr><th>#</th><th>Date</th><th>Opponent</th><th>Style</th><th>Stage</th><th>Venue</th><th>Result</th><th>Score</th><th></th></tr></thead><tbody>
+{% for m in matches %}<tr><td>{{ m.match_id }}</td><td>{{ m.match_date|date:"Y-m-d" }}</td><td>{{ m.opponent_name }}</td><td>{{ m.opponent_style }}</td><td>{{ m.tournament_stage }}</td><td>{{ m.venue }}</td><td>{{ m.result }}</td>
+  <td>{% if m.result == "Scheduled" %}-{% else %}{{ m.goals_for }} : {{ m.goals_against }}{% endif %}</td>
+  <td>{% if m.result == "Scheduled" and 'Coach' in roles %}<a class="btn btn-sm btn-outline-primary" href="{% url 'lineup' %}?match_id={{ m.match_id }}">Plan line-up</a> {% endif %}{% if is_analyst %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'match_edit' m.match_id %}">Edit</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% endblock %}

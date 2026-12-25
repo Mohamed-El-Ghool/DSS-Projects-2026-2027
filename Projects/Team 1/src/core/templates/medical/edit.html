@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Medical report{% endblock %}
+{% block content %}<h3>Medical report - {{ rec.player.full_name }}</h3>
+<form method="post" class="col-md-6">{% csrf_token %}
+  <div class="mb-3"><label class="form-label">Availability status</label><select name="status" class="form-select">{% for s in statuses %}<option value="{{ s }}" {% if s == rec.availability_status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="mb-3"><label class="form-label">Diagnosis (confidential)</label><input name="diagnosis" maxlength="100" class="form-control" value="{{ rec.diagnosis|default_if_none:'' }}"></div>
+  <div class="mb-3"><label class="form-label">Doctor notes (confidential)</label><textarea name="notes" maxlength="255" class="form-control" rows="3">{{ rec.doctor_notes|default_if_none:"" }}</textarea></div>
+  <button class="btn btn-primary">Save report</button> <a class="btn btn-link" href="{% url 'medical_list' %}">Cancel</a></form>{% endblock %}

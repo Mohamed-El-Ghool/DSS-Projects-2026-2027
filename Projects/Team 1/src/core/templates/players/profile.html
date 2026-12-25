@@ -1,0 +1,46 @@
+{% extends "base.html" %}{% load static %}{% block title %}{{ p.player.full_name }}{% endblock %}
+{% block content %}
+<a class="small text-decoration-none" href="{% url 'players' %}"><i class="bi bi-chevron-left"></i> Players</a>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mt-1 mb-3">
+  <div><h3 class="mb-1">{{ p.player.full_name }}</h3>
+    <div class="d-flex flex-wrap gap-2"><span class="chip"><i class="bi bi-diagram-3"></i>{{ p.player.position }}</span><span class="chip"><i class="bi bi-person"></i>{{ p.player.age }} years</span>
+      {% include "partials/status.html" with s=p.status %}
+      {% if p.rank_pos %}<span class="chip"><i class="bi bi-award"></i>#{{ p.rank_pos }} of {{ p.peers }} {{ p.player.position }} by rating</span>{% endif %}</div></div>
+  {% if 'Coach' in roles %}<a class="btn btn-outline-primary btn-sm" href="{% url 'lineup' %}">Open Lineup Lab</a>{% endif %}
+</div>
+
+{% if p.me %}
+<div class="scoreboard mb-3">
+  <div class="tile"><div class="tile-l">Matches</div><div class="tile-v">{{ p.me.apps }}</div><div class="tile-s">{{ p.me.minutes }} minutes</div></div>
+  <div class="tile"><div class="tile-l">Goals</div><div class="tile-v">{{ p.me.goals }}</div><div class="tile-s">{{ p.me.g90 }} per 90</div></div>
+  <div class="tile"><div class="tile-l">Assists</div><div class="tile-v">{{ p.me.assists }}</div><div class="tile-s">{{ p.me.a90 }} per 90</div></div>
+  <div class="tile"><div class="tile-l">Average rating</div><div class="tile-v">{{ p.me.rating|floatformat:2 }}</div><div class="tile-s">out of 10</div></div>
+  <div class="tile"><div class="tile-l">Pass accuracy</div><div class="tile-v">{{ p.me.pass|floatformat:0 }}<small>%</small></div><div class="tile-s">{{ p.me.km }} km per match</div></div>
+  <div class="tile"><div class="tile-l">Readiness</div><div class="tile-v">{% if p.snap %}{{ p.snap.avg7|floatformat:1 }}{% else %}-{% endif %}</div><div class="tile-s">7-day average</div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-xl-7"><div class="card h-100"><div class="card-header">Rating by match <span class="panel-sub">against the team average</span></div><div class="card-body"><div class="chart-box"><canvas id="pRating"></canvas></div></div></div></div>
+  <div class="col-xl-5"><div class="card h-100"><div class="card-header">Profile against {{ p.player.position }} average</div><div class="card-body"><div class="chart-box"><canvas id="pRadar"></canvas></div></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-xl-5"><div class="card h-100"><div class="card-header">Goals and assists</div><div class="card-body"><div class="chart-box sm"><canvas id="pGA"></canvas></div></div></div></div>
+  <div class="col-xl-7"><div class="card h-100"><div class="card-header">Readiness, fatigue and soreness</div><div class="card-body"><div class="chart-box sm"><canvas id="pWell"></canvas></div></div></div></div>
+</div>
+<div class="card mb-3"><div class="card-header">Match by match</div><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+  <thead><tr><th>Date</th><th>Opponent</th><th>Result</th><th>Plan</th><th>Min</th><th>G</th><th>A</th><th>Rating</th><th>Pass %</th><th>Km</th></tr></thead><tbody>
+  {% for m in p.matches %}<tr><td>{{ m.date }}</td><td>{{ m.opponent }}</td><td><span class="fd {{ m.result }}">{{ m.result }}</span></td><td>{{ m.plan }}</td><td>{{ m.minutes }}</td><td>{{ m.goals }}</td><td>{{ m.assists }}</td><td class="fw-bold">{{ m.rating }}</td><td>{{ m.pass }}</td><td>{{ m.km }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% else %}
+<div class="alert alert-secondary">No match statistics have been entered for this player yet.</div>
+<div class="row g-3 mb-3"><div class="col-12"><div class="card"><div class="card-header">Readiness, fatigue and soreness</div><div class="card-body"><div class="chart-box sm"><canvas id="pWell"></canvas></div></div></div></div></div>
+{% endif %}
+{% if med %}
+<div class="card border-warning"><div class="card-header">Medical file <span class="panel-sub">confidential - visible to medical staff only</span></div><div class="card-body">
+  <div class="row"><div class="col-md-3 text-muted">Diagnosis</div><div class="col-md-9">{{ med.diagnosis|default:"-" }}</div></div>
+  <div class="row mt-2"><div class="col-md-3 text-muted">Doctor notes</div><div class="col-md-9">{{ med.doctor_notes|default:"-" }}</div></div>
+  <div class="row mt-2"><div class="col-md-3 text-muted">Last report</div><div class="col-md-9">{{ med.report_date|date:"Y-m-d" }}</div></div>
+  <a class="btn btn-sm btn-outline-primary mt-3" href="{% url 'medical_edit' p.player.player_id %}">Update medical report</a></div></div>
+{% endif %}
+{{ charts|json_script:"prof" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/profile.js' %}"></script>{% endblock %}

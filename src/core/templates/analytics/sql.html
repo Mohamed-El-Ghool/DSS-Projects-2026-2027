@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}SQL Explorer{% endblock %}
+{% block content %}<h3>SQL Explorer</h3>
+<p class="text-muted">Ready-made analytical queries (SELECT, JOIN, GROUP BY, HAVING, aggregates) executed directly on FTIDSS_DB.</p>
+<div class="row g-3"><div class="col-lg-3"><div class="list-group">
+  {% for i, t, p in presets %}<a class="list-group-item list-group-item-action {% if i == selected %}active{% endif %}" href="?id={{ i }}">{{ i }}. {{ t }}</a>{% endfor %}</div></div>
+  <div class="col-lg-9"><div class="card"><div class="card-header fw-semibold">{{ res.title }}</div><div class="card-body">
+    <p class="small text-muted">{{ purpose }}</p>{% include "partials/table.html" %}<div class="small text-muted">{{ res.rows|length }} row(s)</div></div></div></div></div>
+{% endblock %}

@@ -1,0 +1,5 @@
+<div class="table-responsive"><table class="table table-sm table-striped table-hover align-middle">
+  <thead class="table-dark"><tr>{% for c in res.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for row in res.table %}<tr>{% for v in row %}<td>{{ v|default_if_none:"" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+</table></div>
+<details class="mb-2"><summary class="fw-semibold">View SQL</summary><pre class="sql-box">{{ res.sql }}</pre></details>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Opponents{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-2"><h3>Opponent scouting profiles</h3><a class="btn btn-primary" href="{% url 'opponent_create' %}">+ Add opponent</a></div>
+<p class="text-muted">Line ratings (0-100), playing style and formation of each opponent. The Lineup Lab uses them: our attack is compared with their defence, the midfields with each other, and our defence with their attack. Profiles created automatically from the fixtures are <strong>placeholders</strong> - edit them with your scouting data.</p>
+<table class="table table-sm table-striped align-middle"><thead class="table-dark"><tr><th>Opponent</th><th>Next match</th><th>Style</th><th>Formation</th><th>Attack</th><th>Midfield</th><th>Defense</th><th>Notes</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="fw-semibold">{{ r.p.name }}</td>
+  <td>{% if r.next %}{{ r.next.match_date|date:"Y-m-d" }} <span class="text-muted small">({{ r.next.venue }}, {{ r.next.tournament_stage }})</span>{% else %}-{% endif %}</td>
+  <td>{{ r.p.style }}</td><td>{{ r.p.formation }}</td><td>{{ r.p.attack }}</td><td>{{ r.p.midfield }}</td><td>{{ r.p.defense }}</td><td class="small">{{ r.p.notes|truncatechars:60 }}</td>
+  <td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{% url 'opponent_edit' r.p.id %}">Edit</a>
+    {% if r.next and 'Coach' in roles %}<a class="btn btn-sm btn-outline-primary" href="{% url 'lineup' %}?match_id={{ r.next.match_id }}">Plan</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table>{% endblock %}

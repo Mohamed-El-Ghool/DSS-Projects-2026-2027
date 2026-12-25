@@ -1,0 +1,62 @@
+{% extends "base.html" %}{% load static %}{% block title %}Insights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div><h3 class="mb-0">Insights</h3><div class="text-muted">{{ s.played }} matches played, {{ s.points }} points, {{ s.gf }} goals scored.</div></div>
+  <div class="seg" id="tabs"><button class="active" data-t="results">Results</button><button data-t="players">Players</button><button data-t="fitness">Fitness and medical</button></div>
+</div>
+
+<div class="scoreboard mb-3">
+  <div class="tile"><div class="tile-l">Record</div><div class="tile-v">{{ s.won }}-{{ s.drawn }}-{{ s.lost }}</div><div class="tile-s"><span class="formdots">{% for r in s.form %}<span class="fd {{ r }}">{{ r }}</span>{% endfor %}</span></div></div>
+  <div class="tile"><div class="tile-l">Goals per match</div><div class="tile-v">{{ s.gf_avg }}</div><div class="tile-s">{{ s.ga_avg }} conceded per match</div></div>
+  <div class="tile"><div class="tile-l">Clean sheets</div><div class="tile-v">{{ s.clean_sheets }}</div><div class="tile-s">of {{ s.played }} matches</div></div>
+  <div class="tile"><div class="tile-l">Pass accuracy</div><div class="tile-v">{{ s.pass_acc|floatformat:0 }}<small>%</small></div><div class="tile-s">team average</div></div>
+  <div class="tile"><div class="tile-l">Distance per player</div><div class="tile-v">{{ s.avg_km|floatformat:1 }}<small> km</small></div><div class="tile-s">per match</div></div>
+  <div class="tile"><div class="tile-l">Average rating</div><div class="tile-v">{{ s.avg_rating|floatformat:2 }}</div><div class="tile-s">all players, all matches</div></div>
+</div>
+
+<section data-pane="results">
+  <div class="row g-3 mb-3">
+    <div class="col-xl-8"><div class="card h-100"><div class="card-header">Goals scored and conceded by match</div><div class="card-body"><div class="chart-box"><canvas id="cGoals"></canvas></div></div></div></div>
+    <div class="col-xl-4"><div class="card h-100"><div class="card-header">Points collected</div><div class="card-body"><div class="chart-box"><canvas id="cPoints"></canvas></div></div></div></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Home and away</div><div class="card-body"><div class="chart-box sm"><canvas id="cVenue"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Win rate by opponent style</div><div class="card-body"><div class="chart-box sm"><canvas id="cStyle"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Goals by month</div><div class="card-body"><div class="chart-box sm"><canvas id="cMonth"></canvas></div></div></div></div>
+  </div>
+  <div class="card"><div class="card-header">Match log</div><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Date</th><th>Opponent</th><th>Style</th><th>Venue</th><th>Stage</th><th>Score</th><th>Result</th><th>Avg rating</th><th>Team distance (km)</th></tr></thead><tbody>
+    {% for m in s.series %}<tr><td>{{ m.date }}</td><td>{{ m.opponent }}</td><td>{{ m.style }}</td><td>{{ m.venue }}</td><td>{{ m.stage }}</td><td class="fw-bold">{{ m.gf }} - {{ m.ga }}</td><td><span class="fd {{ m.result }}">{{ m.result }}</span></td><td>{{ m.rating|floatformat:2 }}</td><td>{{ m.distance|floatformat:1 }}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+</section>
+
+<section data-pane="players" class="d-none">
+  <div class="row g-3 mb-3">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Goals</div><div class="card-body"><div class="chart-box"><canvas id="cScorers"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Assists</div><div class="card-body"><div class="chart-box"><canvas id="cAssists"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Average rating <span class="panel-sub">5+ matches</span></div><div class="card-body"><div class="chart-box"><canvas id="cRated"></canvas></div></div></div></div>
+  </div>
+  <div class="row g-3 mb-3">
+    <div class="col-lg-5"><div class="card h-100"><div class="card-header">Position comparison</div><div class="card-body"><div class="chart-box"><canvas id="cPos"></canvas></div></div></div></div>
+    <div class="col-lg-7"><div class="card h-100"><div class="card-header">Fitness against form <span class="panel-sub">each dot is a player</span></div><div class="card-body"><div class="chart-box"><canvas id="cScatter"></canvas></div></div></div></div>
+  </div>
+  <div class="card"><div class="card-header">All players</div><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Player</th><th>Pos</th><th>Age</th><th>Matches</th><th>Minutes</th><th>Goals</th><th>Assists</th><th>Goals/90</th><th>Rating</th><th>Pass %</th><th>Km</th><th>Status</th></tr></thead><tbody>
+    {% for r in players %}<tr><td><a href="{% url 'player_profile' r.id %}" class="fw-semibold text-decoration-none" style="color:var(--ink)">{{ r.name }}</a></td><td>{{ r.pos }}</td><td>{{ r.age }}</td><td>{{ r.apps }}</td><td>{{ r.minutes }}</td><td>{{ r.goals }}</td><td>{{ r.assists }}</td><td>{{ r.g90 }}</td><td class="fw-bold">{{ r.rating }}</td><td>{{ r.pass }}</td><td>{{ r.km }}</td><td>{% include "partials/status.html" with s=r.status %}</td></tr>{% endfor %}
+  </tbody></table></div></div>
+</section>
+
+<section data-pane="fitness" class="d-none">
+  <div class="row g-3 mb-3">
+    <div class="col-xl-7"><div class="card h-100"><div class="card-header">Squad readiness, sleep and soreness by day</div><div class="card-body"><div class="chart-box"><canvas id="cWell"></canvas></div></div></div></div>
+    <div class="col-xl-5"><div class="card h-100"><div class="card-header">Pain reports per day</div><div class="card-body"><div class="chart-box"><canvas id="cPain"></canvas></div></div></div></div>
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Readiness spread</div><div class="card-body"><div class="chart-box sm"><canvas id="cReady"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Availability by position</div><div class="card-body"><div class="chart-box sm"><canvas id="cAvail"></canvas></div></div></div></div>
+    <div class="col-lg-4"><div class="card h-100"><div class="card-header">Squad age</div><div class="card-body"><div class="chart-box sm"><canvas id="cAge"></canvas></div></div></div></div>
+  </div>
+</section>
+{{ charts|json_script:"ins" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/insights.js' %}"></script>{% endblock %}

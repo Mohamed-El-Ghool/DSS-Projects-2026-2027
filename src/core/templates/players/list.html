@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Players{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3"><h3>Players</h3>{% if can_edit %}<a class="btn btn-primary" href="{% url 'player_create' %}">+ Add player</a>{% endif %}</div>
+<table class="table table-sm table-striped align-middle"><thead class="table-dark"><tr><th>#</th><th>Name</th><th>Pos</th><th>Age</th><th>Base fitness</th><th>Base performance</th><th>Tactical fit</th><th>Status</th><th></th></tr></thead><tbody>
+{% for p in players %}<tr><td>{{ p.player_id }}</td><td><a href="{% url 'player_profile' p.player_id %}" class="fw-semibold text-decoration-none" style="color:var(--ink)">{{ p.full_name }}</a></td><td>{{ p.position }}</td><td>{{ p.age }}</td><td>{{ p.base_fitness|floatformat:"-2" }}</td><td>{{ p.base_performance|floatformat:"-2" }}</td><td>{{ p.tactical_fit|floatformat:"-2" }}</td>
+  <td>{% include "partials/status.html" with s=p.status %}</td>
+  <td class="text-end">{% if can_edit %}<a class="btn btn-sm btn-outline-secondary" href="{% url 'player_edit' p.player_id %}">Edit</a>
+    <form action="{% url 'player_delete' p.player_id %}" method="post" class="d-inline" onsubmit="return confirm('Delete this player and all related records?')">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table>
+{% endblock %}

@@ -1,0 +1,92 @@
+
+-- 1) JOIN + GROUP BY + aggregates: sales per branch and product
+branch | product | total_units | avg_weekly | revenue
+Alexandria | Fresh Bread | 19283 | 185.4 | 385660.0
+Alexandria | Juice Pack | 19446 | 187.0 | 972300.0
+Alexandria | Yogurt Box | 19386 | 186.4 | 775440.0
+Cairo | Fresh Bread | 20452 | 196.7 | 409040.0
+Cairo | Juice Pack | 19415 | 186.7 | 970750.0
+Cairo | Yogurt Box | 19543 | 187.9 | 781720.0
+Minia | Fresh Bread | 19649 | 188.9 | 392980.0
+Minia | Juice Pack | 20172 | 194.0 | 1008600.0
+Minia | Yogurt Box | 19520 | 187.7 | 780800.0
+
+-- 2) SLICE: one dimension (year = 2026)
+product | units
+Fresh Bread | 30329
+Juice Pack | 30374
+Yogurt Box | 29567
+
+-- 3) DICE: several dimensions (year, branch, product)
+branch | month | units
+Cairo | 1 | 938
+Cairo | 2 | 1014
+Cairo | 3 | 687
+Minia | 1 | 1291
+Minia | 2 | 837
+Minia | 3 | 771
+
+-- 4) ROLL-UP: month level up to year level
+year | units
+2025 | 86596
+2026 | 90270
+
+-- 5) DRILL-DOWN: year 2026 down to months
+year | month | units
+2026 | 1 | 8970
+2026 | 2 | 7623
+2026 | 3 | 7019
+2026 | 4 | 8567
+2026 | 5 | 6968
+2026 | 6 | 6631
+2026 | 7 | 9002
+2026 | 8 | 6357
+2026 | 9 | 6069
+2026 | 10 | 8884
+2026 | 11 | 7400
+2026 | 12 | 6780
+
+=== Juice Pack: price 50, cost 30 ===
+P(Low, Medium, High) = 0.314, 0.487, 0.199
+Order | Low | Medium | High
+100 | 2000 | 2000 | 2000
+200 | -1000 | 4000 | 4000
+300 | -4000 | 1000 | 6000
+Regret matrix
+100 | 0 | 2000 | 4000
+200 | 3000 | 0 | 2000
+300 | 6000 | 3000 | 0
+Maximin: 100: 2000, 200: -1000, 300: -4000  ->  order 100
+Maximax: 100: 2000, 200: 4000, 300: 6000  ->  order 300
+Minimax Regret: 100: 4000, 200: 3000, 300: 6000  ->  order 200
+EMV: 100: 2000, 200: 2429, 300: 423  ->  order 200
+
+=== Yogurt Box: price 40, cost 28 ===
+P(Low, Medium, High) = 0.324, 0.474, 0.202
+Order | Low | Medium | High
+100 | 1200 | 1200 | 1200
+200 | -1600 | 2400 | 2400
+300 | -4400 | -400 | 3600
+Regret matrix
+100 | 0 | 1200 | 2400
+200 | 2800 | 0 | 1200
+300 | 5600 | 2800 | 0
+Maximin: 100: 1200, 200: -1600, 300: -4400  ->  order 100
+Maximax: 100: 1200, 200: 2400, 300: 3600  ->  order 300
+Minimax Regret: 100: 2400, 200: 2800, 300: 5600  ->  order 100
+EMV: 100: 1200, 200: 1105, 300: -887  ->  order 100
+
+=== Fresh Bread: price 20, cost 12 ===
+P(Low, Medium, High) = 0.276, 0.545, 0.179
+Order | Low | Medium | High
+100 | 800 | 800 | 800
+200 | -400 | 1600 | 1600
+300 | -1600 | 400 | 2400
+Regret matrix
+100 | 0 | 800 | 1600
+200 | 1200 | 0 | 800
+300 | 2400 | 1200 | 0
+Maximin: 100: 800, 200: -400, 300: -1600  ->  order 100
+Maximax: 100: 800, 200: 1600, 300: 2400  ->  order 300
+Minimax Regret: 100: 1600, 200: 1200, 300: 2400  ->  order 200
+EMV: 100: 800, 200: 1049, 300: 208  ->  order 200

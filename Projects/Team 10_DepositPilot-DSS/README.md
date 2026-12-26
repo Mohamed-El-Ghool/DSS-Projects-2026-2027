@@ -1,19 +1,17 @@
 # DepositPilot — A Decision Support System for Bank Deposit Campaign Targeting
 
-**Project title (AR):** DepositPilot — نظام دعم قرار لاستهداف حملات الودائع البنكية
-**Course:** Decision Support Systems (DSS) — 2026/2027
+**Project title (AR):** DepositPilot
+**Course:** Decision Support Systems (DSS)
 
-> **Team members — fill before submitting.** Replace the placeholders with the
-> team's full Arabic names and seat numbers.
+
 
 | # | Full name (Arabic) | Student ID |
 |---|--------------------|------------|
 | 1 | انس محمود عبدالحكيم محمود | … |
 | 2 | مروان علاءالدين محمد انور | … |
 | 3 | مروان عبدالرحمن محمد عبدالرحمن | … |
-| 4 | عبدالعزيز طارق عثمان محمد | … |
 
-**Run video (max 5 minutes):** `<add the video file or link here>`
+**Run video (max 5 minutes):** `<https://drive.google.com/drive/folders/1qP1yCg_F7GqPTtz88od6oZCtBJfg3CnO>`
 
 ---
 

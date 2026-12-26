@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Squad & Selection{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h3>Best current XI</h3>
+  <form method="get" class="d-flex gap-2 align-items-center"><label class="small">Formation</label>
+    <select name="formation" class="form-select form-select-sm" onchange="this.form.submit()">
+      {% for f in s.formations %}<option value="{{ f }}" {% if f == s.formation %}selected{% endif %}>{{ f }}{% if f == s.recommended_formation %} (recommended){% endif %}</option>{% endfor %}
+    </select></form></div>
+<div class="alert alert-info d-flex flex-wrap align-items-center gap-2"><span><strong>General view, not tied to one match.</strong> This is the strongest XI right now, from fitness, form and the medical gate. The best formation, playing style and XI <em>for a specific opponent</em> are chosen in the Lineup Lab:</span>
+  {% for m in upcoming %}<a class="btn btn-sm btn-outline-primary" href="{% url 'lineup' %}?match_id={{ m.match_id }}">{{ m.opponent_name }}</a>{% endfor %}</div>
+<p class="text-muted">Score = Readiness x 40% + Performance x 35% + Tactical fit x 25%. Medical status is a gate: Unavailable = excluded, Limited = flagged. The final selection is the coach's decision.</p>
+<div class="row g-3 mb-4">
+  <div class="col-lg-5"><div class="card h-100"><div class="card-header fw-semibold">Suggested XI - {{ s.formation }}</div><div class="card-body">{% include "partials/pitch.html" with pitch=s.pitch %}</div></div></div>
+  <div class="col-lg-7"><div class="row g-3">{% for g in s.lineup %}
+    <div class="col-md-6"><div class="card h-100"><div class="card-header fw-semibold">{{ g.position }}</div><ul class="list-group list-group-flush">
+      {% for p in g.players %}<li class="list-group-item">{{ p.full_name }} <span class="float-end">{{ p.final_score|floatformat:1 }}</span>
+        {% if p.gate == "Review" %}<div><span class="badge bg-warning text-dark">Limited - review</span></div>{% endif %}</li>{% endfor %}
+    </ul></div></div>{% endfor %}</div></div>
+</div>
+<div class="card mb-4"><div class="card-header">Ranked recommendations</div><div class="table-responsive"><table class="table table-sm table-hover align-middle mb-0">
+  <thead class="table-dark"><tr><th>#</th><th>Player</th><th>Pos</th><th>Status</th><th>Readiness</th><th>Performance</th><th>Tactical</th><th>Final</th><th>Why</th></tr></thead><tbody>
+  {% for p in s.ranked %}<tr><td>{{ p.rank }}</td><td><a href="{% url 'player_profile' p.player_id %}" class="fw-semibold text-decoration-none" style="color:var(--ink)">{{ p.full_name }}</a></td><td>{{ p.position }}</td><td>{% include "partials/status.html" with s=p.status %}</td>
+    <td>{{ p.readiness|floatformat:1 }}</td><td>{{ p.performance|floatformat:1 }}</td><td>{{ p.tactical_fit|floatformat:1 }}</td><td><strong>{{ p.final_score|floatformat:1 }}</strong></td><td class="small">{{ p.explanation }}</td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="card border-danger"><div class="card-header text-danger">Excluded by medical gate (Unavailable)</div><ul class="list-group list-group-flush">
+  {% for p in s.excluded %}<li class="list-group-item">{{ p.full_name }} ({{ p.position }}) - never recommended</li>{% empty %}<li class="list-group-item">None</li>{% endfor %}</ul></div>
+{% endblock %}

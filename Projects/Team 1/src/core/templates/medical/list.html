@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Medical{% endblock %}
+{% block content %}<h3>Medical review <small class="text-muted fs-6">(confidential)</small></h3>
+<p class="text-muted">Players with alerts appear first. Set the availability status - Unavailable players are excluded from recommendations automatically.</p>
+<table class="table table-sm table-striped align-middle"><thead class="table-dark"><tr><th>Player</th><th>Pos</th><th>7-day readiness</th><th>Fatigue</th><th>Soreness</th><th>Pain</th><th>Alert</th><th>Status</th><th>Diagnosis</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr class="{% if r.alert %}table-warning{% endif %}"><td>{{ r.full_name }}</td><td>{{ r.position }}</td><td>{{ r.avg7|floatformat:1 }}</td><td>{{ r.fatigue }}</td><td>{{ r.soreness }}</td><td>{% if r.pain %}Yes{% else %}No{% endif %}</td>
+  <td class="small text-danger">{{ r.alert }}</td><td>{% include "partials/status.html" with s=r.status %}</td><td class="small">{{ r.diagnosis|default_if_none:"" }}</td>
+  <td><a class="btn btn-sm btn-outline-primary" href="{% url 'medical_edit' r.player_id %}">Report</a></td></tr>{% endfor %}
+</tbody></table>{% endblock %}

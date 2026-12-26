@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}My Wellness{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h3>Hello, {{ w.player.full_name }}</h3><div>Your availability status: {% include "partials/status.html" with s=w.status %}</div></div>
+<div class="scoreboard mb-3">
+  <div class="tile"><div class="tile-l">Latest readiness</div><div class="tile-v">{% if w.latest_readiness %}{{ w.latest_readiness|floatformat:0 }}{% else %}-{% endif %}</div><div class="tile-s">out of 100</div></div>
+  <div class="tile"><div class="tile-l">Average readiness</div><div class="tile-v">{% if w.avg_readiness %}{{ w.avg_readiness|floatformat:1 }}{% else %}-{% endif %}</div><div class="tile-s">last {{ w.history|length }} check-ins</div></div>
+  <div class="tile"><div class="tile-l">Matches played</div><div class="tile-v">{{ w.appearances }}</div><div class="tile-s">this season</div></div>
+  <div class="tile"><div class="tile-l">Goals and assists</div><div class="tile-v">{{ w.goals }}<small> + </small>{{ w.assists }}</div><div class="tile-s">goals + assists</div></div>
+  <div class="tile"><div class="tile-l">Average rating</div><div class="tile-v">{{ w.avg_rating }}</div><div class="tile-s">out of 10</div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-4"><div class="card"><div class="card-header">Daily wellness form - {{ today|date:"Y-m-d" }}</div><div class="card-body">
+    <form method="post" action="{% url 'wellness_submit' %}">{% csrf_token %}
+      <div class="mb-3"><label class="form-label">Sleep hours last night</label><input type="number" min="0" max="14" name="sleep_hours" class="form-control" value="{% if w.today %}{{ w.today.sleep_hours }}{% else %}8{% endif %}" required></div>
+      <div class="mb-3"><label class="form-label">Fatigue (1 = fresh, 10 = exhausted)</label><input type="number" min="1" max="10" name="fatigue_level" class="form-control" value="{% if w.today %}{{ w.today.fatigue_level }}{% else %}3{% endif %}" required></div>
+      <div class="mb-3"><label class="form-label">Muscle soreness (1-10)</label><input type="number" min="1" max="10" name="muscle_soreness" class="form-control" value="{% if w.today %}{{ w.today.muscle_soreness }}{% else %}3{% endif %}" required></div>
+      <div class="form-check mb-3"><input type="checkbox" class="form-check-input" id="hasPain" name="has_pain" value="true" {% if w.today.has_pain %}checked{% endif %}><label class="form-check-label" for="hasPain">I feel pain today</label></div>
+      <button class="btn btn-primary w-100">{% if w.today %}Update today's entry{% else %}Submit{% endif %}</button>
+    </form>
+    {% if w.today %}<div class="mt-3 text-muted small">Today's readiness score: <strong>{{ w.today.readiness_score|floatformat:1 }}</strong></div>{% endif %}
+  </div></div></div>
+
+  <div class="col-lg-8"><div class="card"><div class="card-header">Readiness - last 14 entries</div><div class="card-body"><div class="chart-box"><canvas id="hist"></canvas></div></div></div>
+    <div class="card mt-3"><div class="card-header">History</div><table class="table table-sm mb-0"><thead><tr><th>Date</th><th>Sleep</th><th>Fatigue</th><th>Soreness</th><th>Pain</th><th>Readiness</th></tr></thead><tbody>
+      {% for h in w.history_desc %}<tr><td>{{ h.entry_date|date:"Y-m-d" }}</td><td>{{ h.sleep_hours }}</td><td>{{ h.fatigue_level }}</td><td>{{ h.muscle_soreness }}</td><td>{% if h.has_pain %}Yes{% else %}No{% endif %}</td><td>{{ h.readiness_score|floatformat:1 }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script>
+  Q.page(function () {
+    Q.chart('hist', { type: 'line', data: { labels: [{% for h in w.history %}"{{ h.entry_date|date:'m-d' }}",{% endfor %}],
+      datasets: [{ label: 'Readiness', data: [{% for h in w.history %}{{ h.readiness_score|stringformat:".1f" }},{% endfor %}], borderColor: Q.c(1), backgroundColor: Q.fade(Q.c(1), .12), fill: true, tension: .3 }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { min: 60, max: 100 } } } });
+  });
+</script>{% endblock %}

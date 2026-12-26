@@ -1,0 +1,74 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Qarar 3l-Captin{% endblock %} - Qarar 3l-Captin</title>
+  <script>(function(){try{var t=localStorage.getItem('theme');if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-bs-theme',t);}catch(e){}})();</script>
+  <link href="{% static 'vendor/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'vendor/icons/bootstrap-icons.min.css' %}" rel="stylesheet">
+  <link href="{% static 'css/site.css' %}" rel="stylesheet">
+</head>
+<body>
+{% if user.is_authenticated %}
+{% with u=request.resolver_match.url_name %}
+<div class="app">
+  <aside class="rail offcanvas-lg offcanvas-start" tabindex="-1" id="rail">
+    <a class="brand" href="{% url 'home' %}">
+      <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="10" fill="#1a8f52"/><g fill="none" stroke="#fff" stroke-width="1.7" opacity=".95"><rect x="7" y="9" width="26" height="22" rx="1"/><line x1="20" y1="9" x2="20" y2="31"/><circle cx="20" cy="20" r="4.2"/><rect x="7" y="14.5" width="5" height="11"/><rect x="28" y="14.5" width="5" height="11"/></g></svg>
+      <span><b>Qarar 3l-Captin</b><small>Football decision support</small></span>
+    </a>
+    {% if 'Coach' in roles %}
+      <div class="nav-group">Match day</div>
+      <a class="nl {% if u == 'coach_dashboard' %}active{% endif %}" href="{% url 'coach_dashboard' %}"><i class="bi bi-speedometer2"></i>Dashboard</a>
+      <a class="nl {% if u == 'lineup' %}active{% endif %}" href="{% url 'lineup' %}"><i class="bi bi-columns-gap"></i>Lineup Lab</a>
+      <a class="nl {% if u == 'squad' %}active{% endif %}" href="{% url 'squad' %}"><i class="bi bi-people"></i>Squad and selection</a>
+    {% endif %}
+    {% if 'Coach' in roles or 'PerformanceAnalyst' in roles %}
+      <div class="nav-group">Analysis</div>
+      <a class="nl {% if u == 'insights' %}active{% endif %}" href="{% url 'insights' %}"><i class="bi bi-graph-up-arrow"></i>Insights</a>
+      <a class="nl {% if u == 'olap' %}active{% endif %}" href="{% url 'olap' %}"><i class="bi bi-box"></i>OLAP cube</a>
+      <a class="nl {% if u == 'payoff' or u == 'payoff_edit' %}active{% endif %}" href="{% url 'payoff' %}"><i class="bi bi-signpost-split"></i>Decision analysis</a>
+      <a class="nl {% if u == 'sql_explorer' %}active{% endif %}" href="{% url 'sql_explorer' %}"><i class="bi bi-database"></i>SQL explorer</a>
+      <div class="nav-group">Team data</div>
+      <a class="nl {% if u == 'matches' or u == 'match_create' or u == 'match_edit' %}active{% endif %}" href="{% url 'matches' %}"><i class="bi bi-calendar-event"></i>Matches</a>
+      <a class="nl {% if u == 'opponents' or u == 'opponent_create' or u == 'opponent_edit' %}active{% endif %}" href="{% url 'opponents' %}"><i class="bi bi-shield-shaded"></i>Opponents</a>
+      {% if 'PerformanceAnalyst' in roles %}<a class="nl {% if u == 'stats' %}active{% endif %}" href="{% url 'stats' %}"><i class="bi bi-clipboard-data"></i>Match stats</a>{% endif %}
+    {% endif %}
+    {% if 'MedicalStaff' in roles %}
+      <div class="nav-group">Medical</div>
+      <a class="nl {% if u == 'medical_list' or u == 'medical_edit' %}active{% endif %}" href="{% url 'medical_list' %}"><i class="bi bi-heart-pulse"></i>Medical review</a>
+    {% endif %}
+    {% if 'Player' in roles %}
+      <div class="nav-group">Me</div>
+      <a class="nl {% if u == 'wellness' %}active{% endif %}" href="{% url 'wellness' %}"><i class="bi bi-activity"></i>My wellness</a>
+    {% else %}
+      <a class="nl {% if u == 'players' or u == 'player_create' or u == 'player_edit' or u == 'player_profile' %}active{% endif %}" href="{% url 'players' %}"><i class="bi bi-person-lines-fill"></i>Players</a>
+    {% endif %}
+    <div class="rail-foot">Supports the coach. It does not replace his judgment and is not a medical tool.</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <button class="iconbtn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#rail" aria-label="Open menu"><i class="bi bi-list"></i></button>
+      <span class="crumb">{% if 'Coach' in roles %}Coach{% elif 'PerformanceAnalyst' in roles %}Analyst{% elif 'MedicalStaff' in roles %}Medical staff{% else %}Player{% endif %} workspace</span>
+      <span class="text-muted small d-none d-md-inline">{% now "l, j F Y" %}</span>
+      <span class="sp"></span>
+      <button class="iconbtn" type="button" data-theme-toggle aria-label="Toggle theme"><i class="bi bi-moon-stars" data-theme-icon></i></button>
+      <div class="userchip"><span class="av">{{ user.username|slice:":1"|upper }}</span><span class="nm">{{ user.profile.display_name|default:user.username }}<small>{{ user.username }}</small></span></div>
+      <form method="post" action="{% url 'logout' %}" class="m-0">{% csrf_token %}<button class="iconbtn" aria-label="Log out" title="Log out"><i class="bi bi-box-arrow-right"></i></button></form>
+    </header>
+    <main class="content">
+      {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %}">{{ m }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="foot">Qarar 3l-Captin (FTIDSS) is an educational prototype. Scores and probabilities are decision aids, not predictions.</footer>
+  </div>
+</div>
+{% endwith %}
+{% else %}
+  {% block bare %}<main class="content">{% for m in messages %}<div class="alert alert-{{ m.tags }}">{{ m }}</div>{% endfor %}{% block content_bare %}{% endblock %}</main>{% endblock %}
+{% endif %}
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'vendor/chart.umd.js' %}"></script>
+<script src="{% static 'js/ui.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body></html>

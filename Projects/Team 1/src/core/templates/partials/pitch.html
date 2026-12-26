@@ -1,0 +1,27 @@
+<svg class="pitch-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line-up on the pitch">
+  <rect width="100" height="140" rx="3" fill="#1f6b3a"/>
+  <g><rect x="2" y="2.00" width="96" height="19.43" fill="#2e8b4a"/><rect x="2" y="21.43" width="96" height="19.43" fill="#2a8044"/><rect x="2" y="40.86" width="96" height="19.43" fill="#2e8b4a"/><rect x="2" y="60.29" width="96" height="19.43" fill="#2a8044"/><rect x="2" y="79.71" width="96" height="19.43" fill="#2e8b4a"/><rect x="2" y="99.14" width="96" height="19.43" fill="#2a8044"/><rect x="2" y="118.57" width="96" height="19.43" fill="#2e8b4a"/></g>
+  <g fill="none" stroke="#fff" stroke-width=".7" opacity=".9">
+    <rect x="2" y="2" width="96" height="136"/><line x1="2" y1="70" x2="98" y2="70"/><circle cx="50" cy="70" r="9"/>
+    <rect x="22" y="2" width="56" height="22"/><rect x="36" y="2" width="28" height="9"/>
+    <rect x="22" y="116" width="56" height="22"/><rect x="36" y="129" width="28" height="9"/>
+    <path d="M40 24 A10 10 0 0 0 60 24"/><path d="M40 116 A10 10 0 0 1 60 116"/>
+  </g>
+  <circle cx="50" cy="70" r="1" fill="#fff"/>
+  <rect x="43" y="0.4" width="14" height="1.6" fill="#fff" opacity=".8"/><rect x="43" y="138" width="14" height="1.6" fill="#fff" opacity=".8"/>
+  {% for p in pitch %}
+  <g class="pl">
+    <title>{{ p.full_name }} ({{ p.position }}) - score {{ p.score }} - {{ p.status }}{% if p.contribution != None %} - contribution {{ p.contribution }} pts{% endif %}</title>
+    {% if p.changed %}<circle cx="{{ p.x }}" cy="{{ p.y }}" r="7.4" fill="none" stroke="#0dcaf0" stroke-width=".9"/>{% endif %}
+    <circle cx="{{ p.x }}" cy="{{ p.y }}" r="5.6" fill="{% if p.position == 'GK' %}#f59e0b{% elif p.position == 'DEF' %}#3b82f6{% elif p.position == 'MID' %}#8b5cf6{% else %}#ef4444{% endif %}" stroke="{% if p.limited %}#ffc107{% else %}#fff{% endif %}" stroke-width="{% if p.limited %}1.3{% else %}.8{% endif %}" {% if p.limited %}stroke-dasharray="1.6 1"{% endif %}/>
+    <text x="{{ p.x }}" y="{{ p.y }}" dy="1.3" text-anchor="middle" font-size="4" font-weight="700" fill="#fff">{{ p.score }}</text>
+    <text x="{{ p.x }}" y="{{ p.y }}" dy="10.4" text-anchor="middle" font-size="3.3" font-weight="600" fill="none" stroke="#0b2f18" stroke-width="1.1" stroke-linejoin="round">{{ p.short }}</text>
+    <text x="{{ p.x }}" y="{{ p.y }}" dy="10.4" text-anchor="middle" font-size="3.3" font-weight="600" fill="#fff">{{ p.short }}</text>
+  </g>
+  {% endfor %}
+</svg>
+<div class="small text-muted text-center mt-1">
+  <span class="pitch-dot" style="background:#f59e0b"></span>GK <span class="pitch-dot" style="background:#3b82f6"></span>DEF
+  <span class="pitch-dot" style="background:#8b5cf6"></span>MID <span class="pitch-dot" style="background:#ef4444"></span>FWD
+  &nbsp;|&nbsp; dashed yellow = Limited{% if legend_changed %} &nbsp;|&nbsp; cyan ring = changed vs recommended{% endif %}
+</div>

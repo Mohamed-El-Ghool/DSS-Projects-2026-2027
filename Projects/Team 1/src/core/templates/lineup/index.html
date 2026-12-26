@@ -1,0 +1,75 @@
+{% extends "base.html" %}{% block title %}Lineup Lab{% endblock %}
+{% block content %}
+{% csrf_token %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-1">
+  <h3 class="mb-0">Lineup Lab - tactics &amp; live win probability</h3>
+  <div class="d-flex gap-2"><button id="btnAuto" class="btn btn-sm btn-primary" title="Test every formation and playing style against this opponent">Best setup for this match</button>
+    <button id="btnOptimize" class="btn btn-sm btn-success">Optimize XI</button>
+    <button id="btnSetups" class="btn btn-sm btn-outline-success">Find best setup</button>
+    <button id="btnReset" class="btn btn-sm btn-outline-secondary">Reset</button></div>
+</div>
+<p class="text-muted small mb-3">The Lab opens with the best formation, playing style and XI <strong>for the match you pick</strong> (it tests all of them against that opponent). Then drag a player onto another to <strong>swap</strong> them, or drag a bench player onto the pitch to <strong>substitute</strong> (tap also works: tap one, then tap another). Putting a player out of position is allowed but costs strength. Everything you change recalculates the win probability instantly.</p>
+<div id="autoNote" class="alert alert-success py-2 d-none"></div>
+<div id="errors"></div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header fw-semibold">Your team</div><div class="card-body"><div class="row g-2">
+    <div class="col-md-7"><label class="form-label small mb-0">Match</label><select id="match" class="form-select form-select-sm"></select></div>
+    <div class="col-md-5"><label class="form-label small mb-0">Venue</label><select id="venue" class="form-select form-select-sm"></select></div>
+    <div class="col-md-5"><label class="form-label small mb-0">Formation</label><select id="formation" class="form-select form-select-sm"></select></div>
+    <div class="col-md-7 d-none" id="formationCustomRow"><label class="form-label small mb-0">Custom (10 outfield players)</label>
+      <div class="input-group input-group-sm"><input id="formationCustom" class="form-control" placeholder="e.g. 4-1-2-3"><button class="btn btn-outline-primary" id="formationApply" type="button">Apply</button></div></div>
+    <div class="col-12"><label class="form-label small mb-0">Playing style</label><div class="btn-group btn-group-sm w-100" id="playStyle"></div></div>
+  </div></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span class="fw-semibold">Opponent</span>
+    <span class="small"><span id="scouted" class="badge bg-secondary"></span> <button id="btnSaveOpp" class="btn btn-sm btn-outline-primary py-0">Save as profile</button></span></div><div class="card-body"><div class="row g-2">
+    <div class="col-md-5"><label class="form-label small mb-0">Team</label><input id="oppName" class="form-control form-control-sm"></div>
+    <div class="col-md-3"><label class="form-label small mb-0">Their style</label><select id="oppStyle" class="form-select form-select-sm"></select></div>
+    <div class="col-md-4"><label class="form-label small mb-0">Their formation</label><select id="oppFormation" class="form-select form-select-sm"></select></div>
+    <div class="col-md-8 d-none" id="oppFormationCustomRow"><div class="input-group input-group-sm"><input id="oppFormationCustom" class="form-control" placeholder="e.g. 3-4-3"><button class="btn btn-outline-primary" id="oppFormationApply" type="button">Apply</button></div></div>
+    <div class="col-12"><div class="row g-2">
+      <div class="col-md-4"><label class="form-label small mb-0">Attack <span id="vAttack" class="fw-bold"></span></label><input type="range" min="30" max="100" id="oppAttack" class="form-range"></div>
+      <div class="col-md-4"><label class="form-label small mb-0">Midfield <span id="vMidfield" class="fw-bold"></span></label><input type="range" min="30" max="100" id="oppMidfield" class="form-range"></div>
+      <div class="col-md-4"><label class="form-label small mb-0">Defense <span id="vDefense" class="fw-bold"></span></label><input type="range" min="30" max="100" id="oppDefense" class="form-range"></div>
+    </div></div>
+  </div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card mb-3"><div class="card-header fw-semibold">Pitch <span class="small text-muted" id="formLabel"></span></div><div class="card-body p-2">
+      <svg id="pitch" class="pitch-svg" viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="small text-muted text-center mt-1"><span class="pitch-dot" style="background:#f59e0b"></span>GK <span class="pitch-dot" style="background:#3b82f6"></span>DEF <span class="pitch-dot" style="background:#8b5cf6"></span>MID <span class="pitch-dot" style="background:#ef4444"></span>FWD
+        | red dashed = out of position | yellow dashed = Limited</div></div></div>
+    <div class="card"><div class="card-header fw-semibold">Bench (available players)</div><div class="card-body p-2" id="bench"></div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="row g-3 mb-3">
+      <div class="col-md-5"><div class="card border-primary h-100"><div class="card-body text-center">
+        <div class="text-muted small">Estimated win probability</div><div class="display-3 fw-bold text-primary" id="winMine">--</div>
+        <div id="winDelta" class="small text-muted">&nbsp;</div></div></div></div>
+      <div class="col-md-7"><div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between"><span class="text-muted small">Best XI the system found (same formation &amp; style)</span><strong id="winBest">--</strong></div>
+        <div id="bestNote" class="small text-muted mb-2"></div><button id="btnApplyBest" class="btn btn-sm btn-outline-primary">Apply best XI</button>
+        <hr class="my-2"><div class="small text-muted">Your line-up under each playing style</div><div class="chart-box" style="height:130px"><canvas id="styleChart"></canvas></div></div></div></div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6"><div class="card h-100"><div class="card-header">How the number is built</div><table class="table table-sm mb-0"><tbody id="breakdown"></tbody></table></div></div>
+      <div class="col-md-6"><div class="card h-100"><div class="card-header">Us vs opponent - line duels</div><div class="card-body"><div class="chart-box sm"><canvas id="duelChart"></canvas></div></div></div></div>
+    </div>
+    <div class="card mb-3 d-none" id="setupsCard"><div class="card-header">Best setups for this opponent (formation x playing style, XI optimized)</div>
+      <table class="table table-sm mb-0 align-middle"><thead><tr><th>#</th><th>Formation</th><th>Style</th><th>Win %</th><th>vs now</th><th></th></tr></thead><tbody id="setupsBody"></tbody></table></div>
+    <div class="row g-3">
+      <div class="col-md-7"><div class="card"><div class="card-header">Player contribution (vs an average squad player in that slot)</div><div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead class="table-dark"><tr><th>Slot</th><th>Player</th><th>Natural</th><th>Fit</th><th>Eff.</th><th>Pts</th></tr></thead><tbody id="contribBody"></tbody></table></div></div></div>
+      <div class="col-md-5"><div class="card"><div class="card-header">Change log</div><ul class="list-group list-group-flush small" id="logList"><li class="list-group-item text-muted">No changes yet.</li></ul></div></div>
+    </div>
+    <div class="alert alert-secondary small mt-3 mb-0"><strong>Model notes.</strong> Win% = history (smoothed win rate vs the opponent's style) + 0.6 pt x matchup index (our attack vs their defence, midfield duel, our defence vs their attack, weighted by your playing style; more players on a line = stronger line) + plan effect (payoff matrix: your style vs theirs) + venue (home +3, away -3). Out-of-position players keep 72-88% of their strength (goalkeepers 35%); Limited players count at 90%. Swapping two players of the same line does not change that line's average strength, so the percentage stays the same. Opponent ratings are scouting inputs - the profiles created from the fixtures are placeholders you should edit. This is an educational heuristic, not a validated prediction.</div>
+  </div>
+</div>
+{{ config|json_script:"lineup-config" }}
+{% endblock %}
+{% block scripts %}{% load static %}
+<script>window.LINEUP_API = "{% url 'lineup_api' %}";</script>
+<script src="{% static 'js/lineup-lab.js' %}"></script>
+{% endblock %}

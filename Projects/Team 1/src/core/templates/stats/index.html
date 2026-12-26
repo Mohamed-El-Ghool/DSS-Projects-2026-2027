@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Match stats{% endblock %}
+{% block content %}<h3>Performance entry</h3>
+<div class="row g-3"><div class="col-lg-4"><div class="card"><div class="card-body">
+  <form method="post" action="{% url 'stats_create' %}">{% csrf_token %}
+    {% for f in form %}<div class="mb-2"><label class="form-label">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+    <button class="btn btn-primary w-100 mt-2">Save statistics</button></form></div></div></div>
+  <div class="col-lg-8"><div class="card"><div class="card-header">Latest 30 entries</div><table class="table table-sm mb-0"><thead><tr><th>Match</th><th>Player</th><th>Plan</th><th>Min</th><th>G</th><th>A</th><th>Rating</th></tr></thead><tbody>
+  {% for s in recent %}<tr><td>#{{ s.match_id }} {{ s.match.opponent_name }}</td><td>{{ s.player.full_name }}</td><td>{{ s.tactical_plan_used }}</td><td>{{ s.minutes_played }}</td><td>{{ s.goals }}</td><td>{{ s.assists }}</td><td>{{ s.performance_rating }}</td></tr>{% endfor %}
+  </tbody></table></div></div></div>
+<script>document.querySelectorAll('form input:not([type=checkbox]),form select').forEach(e=>e.classList.add(e.tagName=='SELECT'?'form-select':'form-control'));</script>
+{% endblock %}

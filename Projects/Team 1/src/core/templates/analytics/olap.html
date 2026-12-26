@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}OLAP Cube{% endblock %}
+{% block content %}
+<h3>Performance Cube - multidimensional analysis</h3>
+<p class="text-muted">Dimensions: <strong>Position</strong> x <strong>Opponent style</strong> x <strong>Month</strong> (hierarchy Month -> Tournament stage). Measures: average rating (colour), goals (size), appearances. Each operation runs a real SQL query - open "View SQL".</p>
+<div class="btn-toolbar gap-2 mb-3 align-items-center" id="ops">
+  <button class="btn btn-outline-dark btn-sm" data-op="full">Full cube</button>
+  <div class="btn-group btn-group-sm"><button class="btn btn-outline-success" data-op="slice">Slice</button>
+    <select id="sliceStyle" class="form-select form-select-sm" style="width:auto">{% for s in styles %}<option>{{ s }}</option>{% endfor %}</select></div>
+  <button class="btn btn-outline-warning btn-sm" data-op="dice">Dice</button>
+  <button class="btn btn-outline-primary btn-sm" data-op="rollup">Roll-up</button>
+  <button class="btn btn-outline-danger btn-sm" data-op="drill">Drill-down</button>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7"><div class="card"><div class="card-body p-1"><div id="cube" style="height:540px"></div></div></div></div>
+  <div class="col-lg-5"><div class="card"><div class="card-header" id="opTitle">Loading...</div><div class="card-body">
+    <div id="crumb" class="small mb-2"></div><div class="chart-box lg"><canvas id="opChart"></canvas></div><div id="hint" class="small text-muted mt-2"></div></div></div></div>
+</div>
+<div class="card mt-3"><div class="card-body"><details open><summary class="fw-semibold">View SQL</summary><pre class="sql-box" id="sqlText"></pre></details><div id="tableHost"></div></div></div>
+{% endblock %}
+{% block scripts %}{% load static %}
+<script>window.OLAP_URLS = {cube: "{% url 'cube_data' %}", op: "{% url 'olap_op' %}"};</script>
+<script src="{% static 'vendor/plotly.min.js' %}"></script>
+<script src="{% static 'js/olap-cube-3d.js' %}"></script>
+{% endblock %}

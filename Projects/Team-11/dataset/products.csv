@@ -1,0 +1,13 @@
+product_id,sku,product_name,category,sub_category,supplier_name,unit_cost,selling_price,holding_cost,stockout_penalty,is_perishable,base_weekly_demand
+1,ELC-101,Smart Fitness Watch S3,Electronics,Wearables,NileTech Distribution,120,200,35,25,0,215
+2,ELC-102,Wireless Earbuds Pro,Electronics,Audio,NileTech Distribution,95,185,18,35,0,250
+3,ELC-103,Portable Power Bank 20K,Electronics,Accessories,Cairo Gadgets Co.,70,135,12,20,0,235
+4,GRC-201,Organic Dairy & Cheese Box,Fresh Grocery,Dairy,Delta Fresh Farms,55,110,42,20,1,210
+5,GRC-202,Artisan Bakery Assortment,Fresh Grocery,Bakery,Golden Wheat Bakery,40,85,34,18,1,245
+6,GRC-203,Cold-Pressed Juice Pack,Fresh Grocery,Beverages,Delta Fresh Farms,48,98,36,22,1,190
+7,HOM-301,Digital Air Fryer 5L,Home Appliances,Kitchen,ModernHome Imports,260,420,55,50,0,180
+8,HOM-302,Smart Espresso Maker,Home Appliances,Coffee Systems,ModernHome Imports,310,490,75,45,0,165
+9,HOM-303,Robot Vacuum Lite,Home Appliances,Cleaning,Alexandria Smart Living,380,610,95,60,0,150
+10,PRC-401,Herbal Skincare Bundle,Personal Care,Skincare,Oasis Botanics,80,165,28,30,1,225
+11,PRC-402,Electric Grooming Kit,Personal Care,Grooming,Cairo Gadgets Co.,110,210,20,35,0,205
+12,PRC-403,Aroma Diffuser Set,Personal Care,Wellness,Oasis Botanics,65,140,15,25,0,185

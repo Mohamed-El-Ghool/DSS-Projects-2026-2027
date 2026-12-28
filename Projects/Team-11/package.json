@@ -1,0 +1,15 @@
+{
+  "name": "smart-inventory-replenishment-dss",
+  "version": "1.0.0",
+  "description": "IS431 Decision Support Systems Mini-Project: Smart Inventory Replenishment DSS using Node.js, SQLite, OLAP, and Decision-Making Under Uncertainty.",
+  "main": "src/server.js",
+  "scripts": {
+    "generate": "node src/generate_dataset.js",
+    "init-db": "node --no-warnings --experimental-sqlite src/init_db.js",
+    "setup": "node src/generate_dataset.js && node --no-warnings --experimental-sqlite src/init_db.js",
+    "test": "node --no-warnings --experimental-sqlite src/test_dss.js",
+    "start": "node --no-warnings --experimental-sqlite src/server.js"
+  },
+  "author": "Omar Mohamed Mohamed Rabie, Othman Mohamed Abdeltawab, Abdelrahman Hassan Farghaly Mohamed, Mahmoud Sayed Abdelhamid Abdelhay, Siha Rizk Nemr Farag",
+  "license": "MIT"
+}

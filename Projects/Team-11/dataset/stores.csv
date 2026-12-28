@@ -1,0 +1,6 @@
+store_id,store_code,store_name,city,region,store_size,demand_multiplier
+1,STR-CAI,Cairo Flagship Store,Cairo,Greater Cairo,Large,1.15
+2,STR-GIZ,Giza Mall Branch,Giza,Greater Cairo,Large,1.05
+3,STR-ALX,Alexandria Corniche,Alexandria,Delta & Coast,Medium,1
+4,STR-MNS,Mansoura Delta Plaza,Mansoura,Delta & Coast,Medium,0.92
+5,STR-MIN,Minia Central Branch,Minia,Upper Egypt,Small,0.88

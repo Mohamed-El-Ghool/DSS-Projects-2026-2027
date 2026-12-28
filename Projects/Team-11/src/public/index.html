@@ -4,352 +4,498 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام دعم قرار إعادة تعبئة المخزون الذكي — DSS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Readex+Pro:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <div class="topbar-right">
-        <div class="brand">
-          <div class="brand-badge">DSS</div>
-          <div>
-            <h1>نظام دعم قرار إعادة تعبئة المخزون الذكي</h1>
-            <p class="subtitle">لوحة التحليلات &nbsp;/&nbsp; <span class="crumb-accent">IS431 نظم دعم القرار</span> &nbsp;/&nbsp; SQL · OLAP · عدم التأكد</p>
-          </div>
-        </div>
-        <button class="cta-pill-btn" id="quick-optimize-btn">
-          <span class="plus-icon">+</span>
-          <span>تحسين قرار جديد</span>
+  <div class="shell-layout" id="shell-layout">
+    <!-- SLIM EXPANDABLE SIDE NAVIGATION RAIL -->
+    <aside class="icon-rail" id="icon-rail" aria-label="التنقل الرئيسي للنظام">
+      <div class="rail-top">
+        <div class="brand-orb" title="نظام دعم قرار إعادة تعبئة المخزون الذكي">DSS</div>
+        <button class="rail-toggle-btn" id="rail-toggle-btn" type="button" title="توسيع أو طي القائمة" aria-label="توسيع القائمة">
+          <span class="toggle-arrows">&lsaquo;&lsaquo;</span>
         </button>
       </div>
 
-      <div class="topbar-left">
-        <span class="date-chip">الفترة: 2025 – 2026 (104 أسبوع)</span>
-        <span class="status-chip" title="قاعدة بيانات SQLite متصلة">
-          <span class="dot"></span>
-          <span>SQLite متصل</span>
-        </span>
+      <nav class="rail-menu" role="tablist" aria-label="أقسام النظام">
+        <button class="tab-btn active" data-tab="overview" role="tab" aria-selected="true" title="النظرة العامة والمؤشرات">
+          <span class="rail-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          </span>
+          <span class="rail-label">النظرة العامة</span>
+        </button>
+
+        <button class="tab-btn" data-tab="sql" role="tab" aria-selected="false" title="تحليل SQL">
+          <span class="rail-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          </span>
+          <span class="rail-label">تحليل SQL</span>
+        </button>
+
+        <button class="tab-btn" data-tab="olap" role="tab" aria-selected="false" title="مكعب OLAP">
+          <span class="rail-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          </span>
+          <span class="rail-label">مكعب OLAP</span>
+        </button>
+
+        <button class="tab-btn" data-tab="decision" role="tab" aria-selected="false" title="نموذج القرار ومصفوفة العوائد">
+          <span class="rail-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+          </span>
+          <span class="rail-label">نموذج القرار</span>
+        </button>
+
+        <button class="tab-btn" data-tab="whatif" role="tab" aria-selected="false" title="محاكي ماذا لو (What-If)">
+          <span class="rail-ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+          </span>
+          <span class="rail-label">محاكي What-If</span>
+        </button>
+      </nav>
+
+      <div class="rail-bottom">
+        <button class="rail-utility-ico" id="quick-optimize-btn" type="button" title="الانتقال الفوري لنموذج القرار">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <span class="rail-label">تحسين سريع</span>
+        </button>
       </div>
-    </header>
+    </aside>
 
-    <!-- NAVIGATION TABS -->
-    <nav class="tab-nav" role="tablist" aria-label="أقسام النظام">
-      <button class="tab-btn active" data-tab="overview">
-        <span class="tab-num">01</span>
-        <span>النظرة العامة والمؤشرات</span>
-      </button>
-      <button class="tab-btn" data-tab="sql">
-        <span class="tab-num">02</span>
-        <span>تحليل SQL</span>
-      </button>
-      <button class="tab-btn" data-tab="olap">
-        <span class="tab-num">03</span>
-        <span>مكعب OLAP</span>
-      </button>
-      <button class="tab-btn" data-tab="decision">
-        <span class="tab-num">04</span>
-        <span>نموذج القرار ومصفوفة العوائد</span>
-      </button>
-      <button class="tab-btn" data-tab="whatif">
-        <span class="tab-num">05</span>
-        <span>محاكي ماذا لو (What-If)</span>
-      </button>
-    </nav>
-
-    <main class="main-content">
-      <!-- TAB 1: OVERVIEW -->
-      <section id="tab-overview" class="tab-panel active">
-        <div class="section-header">
-          <div>
-            <h2>النظرة التنفيذية وأداء المخزون التاريخي</h2>
-            <p>تحليل <strong>6,240</strong> دورة توريد أسبوعية عبر 5 فروع و12 منتجًا لكشف خسائر الفائض ونفاد المخزون ودعم قرار الطلب الأمثل.</p>
-          </div>
-          <button class="cta-mint-btn" id="jump-to-decision">
-            <span>الانتقال إلى مُحسِّن القرار</span>
-            <span>&larr;</span>
-          </button>
+    <!-- MAIN CONTENT COLUMN -->
+    <div class="main-shell">
+      <!-- TOP EXECUTIVE HEADER -->
+      <header class="top-header">
+        <div class="header-title-block">
+          <h1 id="workspace-title">لوحة القيادة والمؤشرات</h1>
+          <p class="header-sub">نظام دعم قرار إعادة تعبئة المخزون الذكي &nbsp;&bull;&nbsp; <span id="workspace-crumb">01 · النظرة العامة</span></p>
         </div>
 
-        <div id="kpi-grid" class="kpi-grid"></div>
+        <div class="header-controls">
+          <label class="pill-search" aria-label="بحث سريع في النظام">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="global-search-input" placeholder="ابحث عن فرع، استعلام، أو انتقل لقسم..." list="quick-jump-list" />
+            <datalist id="quick-jump-list">
+              <option value="النظرة العامة"></option>
+              <option value="تحليل SQL"></option>
+              <option value="مكعب OLAP"></option>
+              <option value="نموذج القرار"></option>
+              <option value="محاكي ماذا لو"></option>
+            </datalist>
+          </label>
 
-        <div class="grid-overview-charts">
-          <div class="card card-elevated">
-            <div class="card-header">
-              <div>
-                <h3>أرباح الفئات وخسائر الاحتكاك</h3>
-                <p class="card-sub">مقارنة صافي الربح مقابل تكلفة الهدر والنفاد لكل فئة</p>
+          <span class="icon-circle-btn" title="قاعدة بيانات SQLite متصلة للقراءة فقط (6,240 سجل)">
+            <span class="status-dot-pulse"></span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          </span>
+
+          <div class="system-chip">
+            <div class="system-avatar">IS</div>
+            <div class="system-meta">
+              <strong>IS431 DSS</strong>
+              <span>2025 – 2026 (104 أسبوع)</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="workspace-body">
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tab-overview" class="tab-panel active">
+          <div class="bento-top-grid">
+            <section class="panel-card quick-access-panel">
+              <div class="panel-head">
+                <h2>الوصول السريع والأداء</h2>
+                <span class="muted-chip">6,240 دورة</span>
               </div>
-              <span class="badge badge-indigo">4 فئات رئيسية</span>
-            </div>
-            <div id="category-chart" class="chart-box"></div>
-          </div>
 
-          <div class="card card-elevated">
-            <div class="card-header">
-              <div>
-                <h3>مؤشر كفاءة التلبية وحالات الطلب</h3>
-                <p class="card-sub">توزيع الدورات التاريخية لتقدير احتمالات EMV</p>
+              <div class="quick-access-inner">
+                <div id="kpi-grid" class="quick-tiles-grid"></div>
+                <div id="fillrate-gauge-box" class="orange-hero-slot"></div>
               </div>
-              <span class="badge badge-mint">Fill Rate Gauge</span>
+            </section>
+
+            <section class="panel-card statistics-panel">
+              <div class="panel-head">
+                <h2>الإحصائيات</h2>
+                <span class="muted-chip">ملخص الشبكة</span>
+              </div>
+              <div id="stats-stack" class="stats-stack"></div>
+            </section>
+          </div>
+
+          <section class="panel-card table-deck-card">
+            <div class="table-deck-toolbar">
+              <div class="pill-switch-group" role="tablist" aria-label="عرض الجداول">
+                <button class="pill-tab active" data-overview-table="stores" type="button">أداء الفروع (5)</button>
+                <button class="pill-tab" data-overview-table="regimes" type="button">حالات الطلب (EMV)</button>
+              </div>
+
+              <div class="toolbar-left-tools">
+                <label class="pill-search compact">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                  <input type="search" id="overview-table-filter" placeholder="تصفية الجدول..." />
+                </label>
+                <button class="cta-orange-pill" id="jump-to-decision" type="button">
+                  <span>+</span>
+                  <span>تحسين قرار الطلب</span>
+                </button>
+              </div>
             </div>
-            <div id="fillrate-gauge-box" class="gauge-layout"></div>
-          </div>
-        </div>
 
-        <div class="card card-elevated">
-          <div class="card-header">
-            <div>
-              <h3>المسار الشهري لصافي الربح (2025 – 2026)</h3>
-              <p class="card-sub">تتبع الأداء المالي الشهري عبر 24 شهرًا مع ذروات المواسم</p>
-            </div>
-            <span class="badge badge-sky">24 شهرًا</span>
-          </div>
-          <div id="monthly-chart" class="chart-box"></div>
-        </div>
+            <div id="store-table-wrap" class="open-table-wrap"></div>
+            <div id="regime-table-wrap" class="open-table-wrap" style="display:none;"></div>
+          </section>
 
-        <div class="grid-2">
-          <div class="card card-elevated">
-            <div class="card-header">
-              <h3>ملخص أداء الفروع</h3>
-              <span class="badge badge-gold">5 فروع في مصر</span>
-            </div>
-            <div id="store-table-wrap" class="table-wrap"></div>
-          </div>
-
-          <div class="card card-elevated">
-            <div class="card-header">
-              <h3>إحصائيات حالات الطلب التاريخية</h3>
-              <span class="badge badge-mint">أساس حالات الطبيعة</span>
-            </div>
-            <div id="regime-table-wrap" class="table-wrap"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 2: SQL ANALYSIS -->
-      <section id="tab-sql" class="tab-panel">
-        <div class="section-header">
-          <div>
-            <h2>مستكشف تحليلات SQL</h2>
-            <p>استعلامات حية تُنفّذ مباشرة على قاعدة البيانات <code>database/dss_inventory.db</code> وتطبق <code>SELECT</code> و<code>WHERE</code> و<code>JOIN</code> ودوال التجميع و<code>GROUP BY</code> و<code>HAVING</code>.</p>
-          </div>
-        </div>
-
-        <div class="sql-layout">
-          <aside class="sql-sidebar card-elevated">
-            <h3>الاستعلامات التحليلية</h3>
-            <div id="sql-preset-list" class="preset-list"></div>
-          </aside>
-
-          <div class="sql-workspace">
-            <div class="card card-elevated">
-              <div class="card-header">
+          <div class="grid-2">
+            <article class="panel-card">
+              <div class="panel-head">
                 <div>
-                  <h3 id="sql-title">اختر استعلامًا</h3>
-                  <p id="sql-desc" class="card-sub"></p>
+                  <h3>أرباح الفئات وخسائر الاحتكاك</h3>
+                  <p class="card-sub">مقارنة صافي الربح مقابل تكلفة الهدر والنفاد لكل فئة</p>
                 </div>
-                <div id="sql-concepts" class="badge-row"></div>
+                <span class="badge-pill">4 فئات</span>
               </div>
-              <pre id="sql-code" class="code-block"></pre>
-            </div>
+              <div id="category-chart" class="chart-box"></div>
+            </article>
 
-            <div class="card card-elevated">
-              <div class="card-header">
-                <h3>نتائج الاستعلام المباشرة</h3>
-                <span id="sql-row-count" class="badge badge-mint">0 صف</span>
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>المسار الشهري لصافي الربح (2025 – 2026)</h3>
+                  <p class="card-sub">تتبع الأداء المالي الشهري عبر 24 شهرًا</p>
+                </div>
+                <span class="badge-pill badge-orange-soft">24 شهرًا</span>
               </div>
-              <div id="sql-results" class="table-wrap"></div>
-            </div>
+              <div id="monthly-chart" class="chart-box"></div>
+            </article>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- TAB 3: OLAP OPERATIONS -->
-      <section id="tab-olap" class="tab-panel">
-        <div class="section-header">
-          <div>
-            <h2>مستكشف مكعب البيانات متعدد الأبعاد (OLAP Cube)</h2>
-            <p>تنفيذ تفاعلي لعمليات التحليل الأربع: Roll-up وDrill-down وSlice وDice عبر أبعاد الزمن والجغرافيا والمنتجات.</p>
-          </div>
-        </div>
-
-        <div class="olap-ops-bar">
-          <button class="op-pill active" data-op="rollup">التجميع التصاعدي (Roll-up)</button>
-          <button class="op-pill" data-op="drilldown">التفصيل التنازلي (Drill-down)</button>
-          <button class="op-pill" data-op="slice">الشريحة (Slice)</button>
-          <button class="op-pill" data-op="dice">المكعب الفرعي (Dice)</button>
-        </div>
-
-        <div id="olap-controls" class="card card-elevated controls-card"></div>
-
-        <div class="olap-stack">
-          <div class="card card-elevated">
-            <div class="card-header">
-              <h3>استعلام OLAP المنفذ</h3>
-              <span id="olap-op-badge" class="badge badge-indigo">ROLL-UP</span>
-            </div>
-            <pre id="olap-sql" class="code-block code-compact"></pre>
-          </div>
-
-          <div class="card card-elevated">
-            <div class="card-header">
-              <h3>نتائج مكعب OLAP</h3>
-              <span id="olap-row-count" class="badge badge-mint">0 صف</span>
-            </div>
-            <div id="olap-results" class="table-wrap"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 4: DECISION MODEL -->
-      <section id="tab-decision" class="tab-panel">
-        <div class="section-header">
-          <div>
-            <h2>نمذجة القرار تحت عدم التأكد</h2>
-            <p>بناء مصفوفة العوائد ومصفوفة الندم من البيانات التاريخية وتطبيق معايير Maximin وMaximax وMinimax Regret وEMV.</p>
-          </div>
-        </div>
-
-        <div class="card card-elevated controls-card">
-          <div class="form-row">
-            <label>
-              <span>المنتج (SKU)</span>
-              <select id="dec-product"></select>
-            </label>
-            <label>
-              <span>نطاق الفرع</span>
-              <select id="dec-store"></select>
-            </label>
-            <label>
-              <span>بدائل كميات الطلب (مفصولة بفاصلة)</span>
-              <input id="dec-alternatives" type="text" dir="ltr" value="100, 200, 300, 400" />
-            </label>
-            <div class="action-align">
-              <button id="dec-run-btn" class="cta-pill-btn full-w">تشغيل نموذج القرار</button>
-            </div>
-          </div>
-          <div id="dec-product-strip" class="product-strip"></div>
-        </div>
-
-        <div id="dec-criteria-cards" class="criteria-grid"></div>
-
-        <div class="card card-elevated">
-          <div class="card-header">
-            <h3>مصفوفة العوائد — Payoff Matrix (ج.م)</h3>
-            <span class="badge badge-gold">اضغط على أي خلية لشرح المعادلة</span>
-          </div>
-          <div id="payoff-matrix-wrap" class="table-wrap"></div>
-          <div id="cell-inspector" class="inspector-box">
-            اضغط على أي خلية في مصفوفة العوائد أعلاه لعرض تفاصيل حساب الإيراد، وتكلفة الشراء، وتكلفة الهدر، وغرامة النفاد.
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="card card-elevated">
-            <div class="card-header">
-              <h3>مصفوفة الندم (Regret Matrix)</h3>
-              <span class="badge badge-sky">معيار Savage</span>
-            </div>
-            <div id="regret-matrix-wrap" class="table-wrap"></div>
-          </div>
-
-          <div class="card card-elevated">
-            <div class="card-header">
-              <h3>مقارنة القيمة النقدية المتوقعة (EMV)</h3>
-              <span class="badge badge-mint">البدائل الأربعة</span>
-            </div>
-            <div id="emv-chart" class="chart-box compact-chart"></div>
-          </div>
-        </div>
-
-        <div class="card card-elevated recommendation-card">
-          <div class="card-header">
-            <h3>التوصية الإدارية وتحليل اختلاف المعايير</h3>
-            <span id="rec-badge" class="badge badge-mint">القرار الموصى به</span>
-          </div>
-          <div id="rec-content" class="rec-body"></div>
-        </div>
-      </section>
-
-      <!-- TAB 5: WHAT-IF SIMULATOR -->
-      <section id="tab-whatif" class="tab-panel">
-        <div class="section-header">
-          <div>
-            <h2>محاكي تحليل الحساسية (ماذا لو / What-If)</h2>
-            <p>عدّل الأسعار وتكاليف التخزين وغرامات النفاد واحتمالات السوق وشاهد كيف يتغير القرار الأمثل لحظيًا.</p>
-          </div>
-          <div class="preset-btns">
-            <button class="secondary-btn" data-scenario="base">السيناريو الأساسي</button>
-            <button class="secondary-btn" data-scenario="spoilage">ارتفاع مخاطر التلف</button>
-            <button class="secondary-btn" data-scenario="surge">ذروة طلب موسمية</button>
-            <button class="secondary-btn" data-scenario="shortage">غرامة نفاد مرتفعة</button>
-          </div>
-        </div>
-
-        <div class="whatif-layout">
-          <div class="card card-elevated">
-            <div class="card-header">
-              <h3>معاملات المحاكاة</h3>
-              <span id="whatif-sku-label" class="badge badge-indigo">المنتج المختار</span>
-            </div>
-
-            <div class="slider-group">
-              <h4>اقتصاديات الوحدة (ج.م / وحدة)</h4>
-              <label class="slider-row">
-                <span>سعر البيع: <strong id="lbl-price">200 ج.م</strong></span>
-                <input type="range" id="sim-price" min="60" max="800" step="5" value="200" />
-              </label>
-              <label class="slider-row">
-                <span>تكلفة الشراء للوحدة: <strong id="lbl-cost">120 ج.م</strong></span>
-                <input type="range" id="sim-cost" min="20" max="500" step="5" value="120" />
-              </label>
-              <label class="slider-row">
-                <span>تكلفة التخزين / التلف: <strong id="lbl-holding">35 ج.م</strong></span>
-                <input type="range" id="sim-holding" min="0" max="150" step="1" value="35" />
-              </label>
-              <label class="slider-row">
-                <span>غرامة نفاد المخزون: <strong id="lbl-penalty">25 ج.م</strong></span>
-                <input type="range" id="sim-penalty" min="0" max="150" step="1" value="25" />
-              </label>
-            </div>
-
-            <div class="slider-group">
-              <h4>أوزان احتمالات الطلب (تُعاير تلقائيًا لـ 100%)</h4>
-              <label class="slider-row">
-                <span>وزن الطلب المنخفض: <strong id="lbl-plow">27%</strong></span>
-                <input type="range" id="sim-plow" min="5" max="80" step="1" value="27" />
-              </label>
-              <label class="slider-row">
-                <span>وزن الطلب المتوسط: <strong id="lbl-pmed">39%</strong></span>
-                <input type="range" id="sim-pmed" min="5" max="80" step="1" value="39" />
-              </label>
-              <label class="slider-row">
-                <span>وزن الطلب المرتفع: <strong id="lbl-phigh">34%</strong></span>
-                <input type="range" id="sim-phigh" min="5" max="80" step="1" value="34" />
-              </label>
-            </div>
-          </div>
-
-          <div class="whatif-results">
-            <div id="whatif-criteria-cards" class="criteria-grid"></div>
-            <div class="card card-elevated">
-              <div class="card-header">
-                <h3>مصفوفة العوائد وEMV بعد المحاكاة</h3>
-                <span id="whatif-evpi" class="badge badge-mint">EVPI</span>
+        <!-- TAB 2: SQL ANALYSIS -->
+        <section id="tab-sql" class="tab-panel">
+          <div class="bento-top-grid sql-hero-bento">
+            <section class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h2>استعلامات SQL التحليلية</h2>
+                  <p class="card-sub">اختر استعلامًا جاهزًا للتشغيل الفوري على مستودع البيانات <code>database/dss_inventory.db</code></p>
+                </div>
+                <span class="badge-pill badge-orange-soft">5 استعلامات جاهزة</span>
               </div>
-              <div id="whatif-matrix-wrap" class="table-wrap"></div>
-            </div>
-            <div class="card card-elevated recommendation-card">
-              <div class="card-header">
-                <h3>تحليل تغير القرار المباشر</h3>
+              <div id="sql-preset-list" class="sql-presets-grid"></div>
+            </section>
+
+            <section class="panel-card">
+              <div class="panel-head">
+                <h2>ملخص طبقة الاستعلام</h2>
+                <span class="badge-pill badge-green-soft">Read-Only</span>
               </div>
-              <div id="whatif-rec-body" class="rec-body"></div>
+              <div id="sql-stats-cards" class="stats-stack">
+                <div class="stat-row-card">
+                  <div class="stat-left-info">
+                    <div class="stat-badge-ico green">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                    </div>
+                    <div>
+                      <div class="stat-num" id="sql-metric-rows">0</div>
+                      <div class="stat-caption">الصفوف العائدة من الاستعلام</div>
+                    </div>
+                  </div>
+                  <span class="status-pill-tag is-green">مباشر</span>
+                </div>
+                <div class="stat-row-card">
+                  <div class="stat-left-info">
+                    <div class="stat-badge-ico blue">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </div>
+                    <div>
+                      <div class="stat-num" id="sql-metric-concepts">4</div>
+                      <div class="stat-caption">مفاهيم SQL المطبقة</div>
+                    </div>
+                  </div>
+                  <span class="status-pill-tag is-orange">Star Schema</span>
+                </div>
+                <div class="stat-row-card">
+                  <div class="stat-left-info">
+                    <div class="stat-badge-ico orchid">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </div>
+                    <div>
+                      <div class="stat-num">6,240</div>
+                      <div class="stat-caption">إجمالي سجلات جدول الحقائق</div>
+                    </div>
+                  </div>
+                  <button id="copy-sql-btn" class="cta-orange-pill compact-cta" type="button">نسخ SQL</button>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3 id="sql-title">اختر استعلامًا</h3>
+                <p id="sql-desc" class="card-sub"></p>
+              </div>
+              <div id="sql-concepts" class="badge-row"></div>
+            </div>
+            <pre id="sql-code" class="code-block"></pre>
+          </article>
+
+          <article class="panel-card table-deck-card">
+            <div class="table-deck-toolbar">
+              <div class="pill-switch-group">
+                <span class="pill-tab active" style="cursor:default;">نتائج الاستعلام المباشرة</span>
+                <span id="sql-row-count" class="badge-pill badge-green-soft">0 صف</span>
+              </div>
+              <label class="pill-search compact">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="sql-table-filter" placeholder="بحث داخل النتائج..." />
+              </label>
+            </div>
+            <div id="sql-results" class="open-table-wrap"></div>
+          </article>
+        </section>
+
+        <!-- TAB 3: OLAP OPERATIONS -->
+        <section id="tab-olap" class="tab-panel">
+          <div class="panel-card controls-card">
+            <div class="table-deck-toolbar">
+              <div class="pill-switch-group" role="tablist" aria-label="عمليات OLAP">
+                <button class="op-pill active" data-op="rollup" type="button">التجميع التصاعدي (Roll-up)</button>
+                <button class="op-pill" data-op="drilldown" type="button">التفصيل التنازلي (Drill-down)</button>
+                <button class="op-pill" data-op="slice" type="button">الشريحة (Slice)</button>
+                <button class="op-pill" data-op="dice" type="button">المكعب الفرعي (Dice)</button>
+              </div>
+              <span id="olap-op-badge" class="badge-pill badge-orange-soft">ROLL-UP</span>
+            </div>
+
+            <div id="olap-controls"></div>
+          </div>
+
+          <div class="grid-2">
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>استعلام OLAP المنفذ</h3>
+                  <p class="card-sub">التنفيذ المباشر على عرض المكعب <code>vw_inventory_olap_cube</code></p>
+                </div>
+                <span class="badge-pill">SQL Engine</span>
+              </div>
+              <pre id="olap-sql" class="code-block code-compact"></pre>
+            </article>
+
+            <article class="panel-card">
+              <div class="panel-head">
+                <div>
+                  <h3>مؤشرات المكعب الحالي</h3>
+                  <p class="card-sub">ملخص الأبعاد والحجم الناتج عن العملية المختارة</p>
+                </div>
+                <span id="olap-row-count" class="badge-pill badge-green-soft">0 صف</span>
+              </div>
+              <div id="olap-stats-summary" class="stats-stack"></div>
+            </article>
+          </div>
+
+          <article class="panel-card table-deck-card">
+            <div class="table-deck-toolbar">
+              <div class="pill-switch-group">
+                <span class="pill-tab active" style="cursor:default;">جدول نتائج مكعب OLAP</span>
+              </div>
+              <label class="pill-search compact">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="search" id="olap-table-filter" placeholder="تصفية نتائج OLAP..." />
+              </label>
+            </div>
+            <div id="olap-results" class="open-table-wrap"></div>
+          </article>
+        </section>
+
+        <!-- TAB 4: DECISION MODEL -->
+        <section id="tab-decision" class="tab-panel">
+          <div class="panel-card controls-card">
+            <div class="panel-head">
+              <div>
+                <h2>نمذجة القرار تحت عدم التأكد</h2>
+                <p class="card-sub">بناء مصفوفة العوائد ومصفوفة الندم وتطبيق معايير Maximin وMaximax وMinimax Regret وEMV.</p>
+              </div>
+              <span class="badge-pill badge-orange-soft">Payoff &amp; Savage</span>
+            </div>
+
+            <div class="form-row">
+              <label>
+                <span>المنتج (SKU)</span>
+                <select id="dec-product"></select>
+              </label>
+              <label>
+                <span>نطاق الفرع</span>
+                <select id="dec-store"></select>
+              </label>
+              <label>
+                <span>بدائل كميات الطلب (مفصولة بفاصلة)</span>
+                <input id="dec-alternatives" type="text" dir="ltr" value="100, 200, 300, 400" />
+              </label>
+              <div class="action-align">
+                <button id="dec-run-btn" class="cta-orange-pill full-w" type="button">تشغيل نموذج القرار</button>
+              </div>
+            </div>
+            <div id="dec-product-strip" class="product-strip"></div>
+          </div>
+
+          <div class="bento-top-grid decision-hero-bento">
+            <section class="panel-card">
+              <div class="panel-head">
+                <h2>معايير اتخاذ القرار الأربعة</h2>
+                <span class="muted-chip">تحليل المخاطرة</span>
+              </div>
+              <div class="quick-access-inner">
+                <div id="dec-criteria-cards" class="criteria-grid-2x2"></div>
+                <div id="dec-orange-hero" class="orange-hero-slot"></div>
+              </div>
+            </section>
+
+            <section class="panel-card">
+              <div class="panel-head">
+                <h2>مقارنة القيمة المتوقعة (EMV)</h2>
+                <span class="badge-pill badge-green-soft">البدائل المقترحة</span>
+              </div>
+              <div id="emv-chart" class="chart-box compact-chart"></div>
+            </section>
+          </div>
+
+          <article class="panel-card table-deck-card">
+            <div class="table-deck-toolbar">
+              <div class="pill-switch-group" role="tablist" aria-label="تبديل المصفوفات">
+                <button class="pill-tab active" data-matrix-view="payoff" type="button">مصفوفة العوائد (Payoff)</button>
+                <button class="pill-tab" data-matrix-view="regret" type="button">مصفوفة الندم (Regret)</button>
+                <button class="pill-tab" data-matrix-view="both" type="button">عرض المصفوفتين معًا</button>
+              </div>
+              <span id="matrix-hint-badge" class="badge-pill badge-orange-soft">اضغط على أي خلية لشرح المعادلة</span>
+            </div>
+
+            <div id="payoff-section-block">
+              <div id="payoff-matrix-wrap" class="open-table-wrap"></div>
+              <div id="cell-inspector" class="inspector-box">
+                اضغط على أي خلية في مصفوفة العوائد أعلاه لعرض تفاصيل حساب الإيراد، وتكلفة الشراء، وتكلفة الهدر، وغرامة النفاد.
+              </div>
+            </div>
+
+            <div id="regret-section-block" style="display:none; margin-top: 22px;">
+              <div class="panel-head" style="margin-bottom:10px;">
+                <h3>مصفوفة الندم (Savage Regret Matrix)</h3>
+                <span class="badge-pill">أقل ندم أقصى</span>
+              </div>
+              <div id="regret-matrix-wrap" class="open-table-wrap"></div>
+            </div>
+          </article>
+
+          <article class="panel-card recommendation-card">
+            <div class="panel-head">
+              <h3>التوصية الإدارية وتحليل اختلاف المعايير</h3>
+              <span id="rec-badge" class="badge-pill badge-green-soft">القرار الموصى به</span>
+            </div>
+            <div id="rec-content" class="rec-body"></div>
+          </article>
+        </section>
+
+        <!-- TAB 5: WHAT-IF SIMULATOR -->
+        <section id="tab-whatif" class="tab-panel">
+          <div class="panel-card controls-card">
+            <div class="table-deck-toolbar" style="margin-bottom:0;">
+              <div>
+                <h2 style="margin:0; font-family:var(--font-display); font-size:18px;">محاكي تحليل الحساسية (ماذا لو / What-If)</h2>
+                <p class="card-sub">عدّل الأسعار وتكاليف التخزين وغرامات النفاد واحتمالات السوق وشاهد تغير القرار الأمثل لحظيًا.</p>
+              </div>
+              <div class="pill-switch-group">
+                <button class="pill-tab active" data-scenario="base" type="button">السيناريو الأساسي</button>
+                <button class="pill-tab" data-scenario="spoilage" type="button">ارتفاع التلف</button>
+                <button class="pill-tab" data-scenario="surge" type="button">ذروة موسمية</button>
+                <button class="pill-tab" data-scenario="shortage" type="button">غرامة نفاد عالية</button>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
-    </main>
+
+          <div class="whatif-layout">
+            <article class="panel-card control-rail-card">
+              <div class="panel-head">
+                <h3>معاملات المحاكاة</h3>
+                <span id="whatif-sku-label" class="badge-pill badge-orange-soft">المنتج المختار</span>
+              </div>
+
+              <div class="slider-group">
+                <h4>اقتصاديات الوحدة (ج.م / وحدة)</h4>
+                <label class="slider-row">
+                  <span>سعر البيع: <strong id="lbl-price">200 ج.م</strong></span>
+                  <input type="range" id="sim-price" min="60" max="800" step="5" value="200" />
+                </label>
+                <label class="slider-row">
+                  <span>تكلفة الشراء للوحدة: <strong id="lbl-cost">120 ج.م</strong></span>
+                  <input type="range" id="sim-cost" min="20" max="500" step="5" value="120" />
+                </label>
+                <label class="slider-row">
+                  <span>تكلفة التخزين / التلف: <strong id="lbl-holding">35 ج.م</strong></span>
+                  <input type="range" id="sim-holding" min="0" max="150" step="1" value="35" />
+                </label>
+                <label class="slider-row">
+                  <span>غرامة نفاد المخزون: <strong id="lbl-penalty">25 ج.م</strong></span>
+                  <input type="range" id="sim-penalty" min="0" max="150" step="1" value="25" />
+                </label>
+              </div>
+
+              <div class="slider-group">
+                <h4>أوزان احتمالات الطلب (تُعاير لـ 100%)</h4>
+                <label class="slider-row">
+                  <span>وزن الطلب المنخفض: <strong id="lbl-plow">27%</strong></span>
+                  <input type="range" id="sim-plow" min="5" max="80" step="1" value="27" />
+                </label>
+                <label class="slider-row">
+                  <span>وزن الطلب المتوسط: <strong id="lbl-pmed">39%</strong></span>
+                  <input type="range" id="sim-pmed" min="5" max="80" step="1" value="39" />
+                </label>
+                <label class="slider-row">
+                  <span>وزن الطلب المرتفع: <strong id="lbl-phigh">34%</strong></span>
+                  <input type="range" id="sim-phigh" min="5" max="80" step="1" value="34" />
+                </label>
+              </div>
+            </article>
+
+            <div class="whatif-results">
+              <section class="panel-card">
+                <div class="panel-head">
+                  <h3>استجابة معايير القرار</h3>
+                  <span id="whatif-evpi" class="badge-pill badge-green-soft">EVPI</span>
+                </div>
+                <div id="whatif-criteria-cards" class="criteria-grid"></div>
+              </section>
+
+              <article class="panel-card">
+                <div class="panel-head">
+                  <h3>مصفوفة العوائد وEMV بعد المحاكاة</h3>
+                  <span class="badge-pill badge-orange-soft">تحديث فوري</span>
+                </div>
+                <div id="whatif-matrix-wrap" class="open-table-wrap"></div>
+              </article>
+
+              <article class="panel-card recommendation-card">
+                <div class="panel-head">
+                  <h3>تحليل تغير القرار المباشر</h3>
+                </div>
+                <div id="whatif-rec-body" class="rec-body"></div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="shell-footer">
+        <span>نظام دعم قرار إعادة تعبئة المخزون الذكي · IS431 Decision Support Systems</span>
+        <span class="footer-links">SQLite Star Schema · OLAP Cube · Decision Theory</span>
+      </footer>
+    </div>
   </div>
 
   <script src="/app.js"></script>

@@ -4,12 +4,30 @@ const state = {
   catalog: null,
   presets: [],
   activeSqlId: 'sql-1',
+  activeSqlRows: [],
   activeOlapOp: 'rollup',
-  decisionResult: null
+  activeOlapRows: [],
+  decisionResult: null,
+  overviewData: null,
+  activeOverviewTable: 'stores'
 };
 
 const fmtNum = (n) => Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
 const fmtEgp = (n) => `${Number(n).toLocaleString('en-US', { maximumFractionDigits: 0 })} ج.م`;
+const fmtCompact = (n) => {
+  const num = Number(n);
+  if (Math.abs(num) >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+  if (Math.abs(num) >= 1_000) return `${Math.round(num / 1_000).toLocaleString('en-US')}K+`;
+  return fmtNum(num);
+};
+
+const TAB_META_AR = {
+  overview: { title: 'لوحة القيادة والمؤشرات', crumb: '01 · النظرة العامة' },
+  sql: { title: 'مستكشف تحليلات SQL', crumb: '02 · تحليل SQL' },
+  olap: { title: 'مكعب البيانات OLAP', crumb: '03 · مكعب OLAP' },
+  decision: { title: 'نموذج القرار ومصفوفة العوائد', crumb: '04 · نموذج القرار' },
+  whatif: { title: 'محاكي ماذا لو (What-If)', crumb: '05 · تحليل الحساسية' }
+};
 
 const SQL_PRESET_AR = {
   'sql-1': {
@@ -129,11 +147,14 @@ const VALUE_LABELS_AR = {
 };
 
 const ICONS = {
-  layers: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
-  wallet: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
-  activity: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
-  alert: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
-  box: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`
+  wallet: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg>`,
+  db: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>`,
+  cube: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+  alert: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`,
+  matrix: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>`,
+  sliders: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>`,
+  trend: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>`,
+  box: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`
 };
 
 function translateCellValue(col, val) {
@@ -166,9 +187,36 @@ function escapeHtml(text) {
     .replace(/>/g, '&gt;');
 }
 
+function filterRowsByQuery(rows, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (!q) return rows;
+  return rows.filter((row) =>
+    Object.entries(row).some(([col, val]) => {
+      const text = `${val} ${translateCellValue(col, val)}`.toLowerCase();
+      return text.includes(q);
+    })
+  );
+}
+
+function renderStatusTag(col, rawVal, translated) {
+  if (col === 'store_size') {
+    const tone = rawVal === 'Large' ? 'is-green' : rawVal === 'Medium' ? 'is-orange' : 'is-red';
+    return `<span class="status-pill-tag ${tone}">${escapeHtml(translated)}</span>`;
+  }
+  if (col === 'demand_regime') {
+    const tone = rawVal === 'High' ? 'is-green' : rawVal === 'Medium' ? 'is-orange' : 'is-red';
+    return `<span class="status-pill-tag ${tone}">${escapeHtml(translated)}</span>`;
+  }
+  if (col === 'season_type') {
+    const tone = rawVal === 'Peak Season' ? 'is-orange' : 'is-green';
+    return `<span class="status-pill-tag ${tone}">${escapeHtml(translated)}</span>`;
+  }
+  return escapeHtml(translated);
+}
+
 function renderDataTable(rows, options = {}) {
   if (!rows || rows.length === 0) {
-    return '<p class="muted">لا توجد صفوف مطابقة لهذا الاختيار.</p>';
+    return '<p class="muted" style="padding:14px;">لا توجد صفوف مطابقة لهذا الاختيار.</p>';
   }
   const cols = Object.keys(rows[0]);
   const highlightFn = options.rowClassFn || (() => '');
@@ -195,7 +243,8 @@ function renderDataTable(rows, options = {}) {
                 : '';
             return `<td class="num ${colorCls}">${fmtNum(val)}</td>`;
           }
-          return `<td>${escapeHtml(translateCellValue(c, val))}</td>`;
+          const translated = translateCellValue(c, val);
+          return `<td>${renderStatusTag(c, val, translated)}</td>`;
         })
         .join('');
       return `<tr class="${cls}">${tds}</tr>`;
@@ -206,20 +255,82 @@ function renderDataTable(rows, options = {}) {
 }
 
 // ============================================================================
-// Luxury Dark SVG Visualizations (Matched to Reference Style)
+// Solid Reference Charts & Sparklines
 // ============================================================================
+function buildSmoothSparkline(values, strokeColor) {
+  const pts = values && values.length >= 2 ? values : [10, 14, 12, 18, 15, 22];
+  const min = Math.min(...pts);
+  const max = Math.max(...pts);
+  const span = max - min || 1;
+  const w = 82;
+  const h = 36;
+  const pad = 4;
+
+  const coords = pts.map((v, i) => ({
+    x: pad + (i / (pts.length - 1)) * (w - pad * 2),
+    y: pad + (1 - (v - min) / span) * (h - pad * 2)
+  }));
+
+  let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`;
+  for (let i = 1; i < coords.length; i++) {
+    const prev = coords[i - 1];
+    const curr = coords[i];
+    const midX = ((prev.x + curr.x) / 2).toFixed(1);
+    d += ` C ${midX} ${prev.y.toFixed(1)}, ${midX} ${curr.y.toFixed(1)}, ${curr.x.toFixed(1)} ${curr.y.toFixed(1)}`;
+  }
+
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="sparkline-wrap" dir="ltr">
+      <path d="${d}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  `;
+}
+
+function renderOrangeRingHeroCard(kpis) {
+  const pct = Math.min(100, Math.max(0, Number(kpis.fill_rate_pct || 0)));
+  const r = 41;
+  const c = 2 * Math.PI * r;
+  const dash = (pct / 100) * c;
+
+  return `
+    <button class="orange-hero-card" id="orange-hero-jump" type="button" title="الانتقال إلى نموذج القرار">
+      <span class="orange-arrow" aria-hidden="true">&#8599;</span>
+      <div class="ring-wrap">
+        <svg viewBox="0 0 102 102" width="102" height="102">
+          <circle cx="51" cy="51" r="${r}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="8" />
+          <circle
+            cx="51" cy="51" r="${r}"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}"
+            transform="rotate(-90 51 51)"
+          />
+        </svg>
+        <div class="ring-center">${pct}%</div>
+      </div>
+      <div>
+        <div class="orange-hero-num">${fmtNum(kpis.total_cycles)}</div>
+        <div class="orange-hero-label">إجمالي دورات التوريد</div>
+        <div class="orange-hero-sub">نسبة تلبية الطلب عبر 104 أسبوع و5 فروع</div>
+      </div>
+    </button>
+  `;
+}
+
 function renderCategoryPillChart(categories) {
   if (!categories || categories.length === 0) return '';
   const width = 620;
-  const height = 235;
+  const height = 225;
   const padL = 54;
   const padR = 24;
   const padT = 24;
-  const padB = 38;
+  const padB = 36;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
-  const palette = ['#45f0df', '#6b6ef9', '#ffd166', '#7cc8ff'];
+  const palette = ['#e87817', '#2cc58b', '#4a9eff', '#c964cf'];
   const catNamesAr = {
     Electronics: 'إلكترونيات',
     'Fresh Grocery': 'بقالة طازجة',
@@ -237,8 +348,8 @@ function renderCategoryPillChart(categories) {
     const val = t * maxVal;
     const y = padT + (1 - t) * plotH;
     return `
-      <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#2f2f38" stroke-dasharray="4,4" />
-      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#9395a5">${(val / 1000000).toFixed(1)}M</text>
+      <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#2b2b2e" stroke-dasharray="4,4" />
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#7f8089">${(val / 1000000).toFixed(1)}M</text>
     `;
   });
 
@@ -249,7 +360,7 @@ function renderCategoryPillChart(categories) {
         return `<span class="chart-legend-item"><span class="legend-dot" style="background:${color}"></span>${escapeHtml(catNamesAr[c.category] || c.category)}</span>`;
       })
       .join('') +
-    `<span class="chart-legend-item"><span class="legend-dot" style="background:#ff6b6b"></span>تكلفة الهدر والنفاد</span>`;
+    `<span class="chart-legend-item"><span class="legend-dot" style="background:#e55353"></span>تكلفة الهدر والنفاد</span>`;
 
   const bars = categories
     .map((c, idx) => {
@@ -261,96 +372,40 @@ function renderCategoryPillChart(categories) {
       const yProfit = padT + plotH - hProfit;
       const yFriction = padT + plotH - hFriction;
       const label = catNamesAr[c.category] || c.category;
-      const delay = (idx * 0.08).toFixed(2);
+      const delay = (idx * 0.06).toFixed(2);
       return `
-        <rect class="svg-pill-bar" style="animation-delay:${delay}s" x="${gx - pillW - 4}" y="${yProfit}" width="${pillW}" height="${hProfit}" rx="9" fill="${color}">
+        <rect class="svg-pill-bar" style="animation-delay:${delay}s" x="${gx - pillW - 4}" y="${yProfit}" width="${pillW}" height="${hProfit}" rx="7" fill="${color}">
           <title>${label} — صافي الربح: ${fmtEgp(c.net_profit)}</title>
         </rect>
         <text x="${gx - pillW / 2 - 4}" y="${yProfit - 7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${color}">${(c.net_profit / 1000000).toFixed(1)}M</text>
 
-        <rect class="svg-pill-bar" style="animation-delay:${delay}s" x="${gx + 4}" y="${yFriction}" width="${pillW}" height="${hFriction}" rx="9" fill="#ff6b6b" opacity="0.88">
+        <rect class="svg-pill-bar" style="animation-delay:${delay}s" x="${gx + 4}" y="${yFriction}" width="${pillW}" height="${hFriction}" rx="7" fill="#e55353">
           <title>${label} — تكلفة الهدر والنفاد: ${fmtEgp(friction)}</title>
         </rect>
-        <text x="${gx + pillW / 2 + 4}" y="${yFriction - 7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ff8f8f">${(friction / 1000000).toFixed(1)}M</text>
+        <text x="${gx + pillW / 2 + 4}" y="${yFriction - 7}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#e55353">${(friction / 1000000).toFixed(1)}M</text>
 
-        <text x="${gx}" y="${height - 12}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f3f4f6">${escapeHtml(label)}</text>
+        <text x="${gx}" y="${height - 10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#f5f5f5">${escapeHtml(label)}</text>
       `;
     })
     .join('');
 
   return `
     <div class="chart-legend">${legendHtml}</div>
-    <svg viewBox="0 0 ${width} ${height}" width="100%" height="230" dir="ltr">
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="220" dir="ltr">
       ${grid.join('')}
       ${bars}
     </svg>
   `;
 }
 
-function renderFillRateGauge(kpis, byRegime) {
-  const pct = Math.min(100, Math.max(0, Number(kpis.fill_rate_pct || 0)));
-  const r = 72;
-  const c = 2 * Math.PI * r;
-  const dash = (pct / 100) * c;
-
-  const colors = {
-    Low: '#ffd166',
-    Medium: '#45f0df',
-    High: '#6b6ef9'
-  };
-  const labels = {
-    Low: 'طلب منخفض (Low)',
-    Medium: 'طلب متوسط (Medium)',
-    High: 'طلب مرتفع (High)'
-  };
-
-  const rowsHtml = byRegime
-    .map(
-      (item) => `
-      <div class="gauge-row">
-        <div class="gauge-label">
-          <span class="legend-dot" style="background:${colors[item.demand_regime] || '#7cc8ff'}"></span>
-          <span>${labels[item.demand_regime] || item.demand_regime}</span>
-        </div>
-        <span class="num">${fmtNum(item.cycles)} دورة</span>
-        <span class="num pos">${item.share_pct}%</span>
-      </div>`
-    )
-    .join('');
-
-  return `
-    <div class="gauge-ring-wrap">
-      <svg viewBox="0 0 185 185" width="185" height="185">
-        <circle cx="92.5" cy="92.5" r="${r}" fill="none" stroke="#2c3e3e" stroke-width="18" />
-        <circle
-          cx="92.5" cy="92.5" r="${r}"
-          fill="none"
-          stroke="#45f0df"
-          stroke-width="18"
-          stroke-linecap="round"
-          stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}"
-          transform="rotate(-90 92.5 92.5)"
-        />
-      </svg>
-      <div class="gauge-center">
-        <strong>${pct}%</strong>
-        <span>نسبة التلبية</span>
-      </div>
-    </div>
-    <div class="gauge-legend-table">
-      ${rowsHtml}
-    </div>
-  `;
-}
-
 function renderMonthlySvgChart(data) {
   if (!data || data.length === 0) return '';
-  const width = 980;
-  const height = 240;
-  const padL = 62;
-  const padR = 24;
+  const width = 620;
+  const height = 225;
+  const padL = 54;
+  const padR = 20;
   const padT = 22;
-  const padB = 38;
+  const padB = 34;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
@@ -365,36 +420,36 @@ function renderMonthlySvgChart(data) {
   const linePoints = data.map((d, i) => `${xAt(i).toFixed(1)},${yAt(d.net_profit).toFixed(1)}`).join(' ');
   const areaPoints = `${xAt(0).toFixed(1)},${yAt(0).toFixed(1)} ${linePoints} ${xAt(data.length - 1).toFixed(1)},${yAt(0).toFixed(1)}`;
 
-  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+  const gridLines = [0, 0.33, 0.66, 1].map((t) => {
     const val = minVal + t * span;
     const y = yAt(val);
     return `
-      <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#2f2f38" stroke-dasharray="4,4" />
-      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#9395a5">${Math.round(val / 1000)}k</text>
+      <line x1="${padL}" y1="${y}" x2="${width - padR}" y2="${y}" stroke="#2b2b2e" stroke-dasharray="4,4" />
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#7f8089">${Math.round(val / 1000)}k</text>
     `;
   });
 
   const xLabels = data
-    .filter((_, i) => i % 3 === 0 || i === data.length - 1)
+    .filter((_, i) => i % 4 === 0 || i === data.length - 1)
     .map((d) => {
       const idx = data.indexOf(d);
-      return `<text x="${xAt(idx)}" y="${height - 12}" text-anchor="middle" font-size="10.5" fill="#9395a5">${d.period}</text>`;
+      return `<text x="${xAt(idx)}" y="${height - 10}" text-anchor="middle" font-size="10" fill="#7f8089">${d.period}</text>`;
     });
 
   const dots = data
     .map(
       (d, i) => `
-      <circle cx="${xAt(i)}" cy="${yAt(d.net_profit)}" r="4" fill="#45f0df" stroke="#18181b" stroke-width="1.5">
+      <circle cx="${xAt(i)}" cy="${yAt(d.net_profit)}" r="3.5" fill="#e87817" stroke="#1b1b1c" stroke-width="1.5">
         <title>${d.period}: صافي الربح ${fmtEgp(d.net_profit)} | الطلب ${fmtNum(d.total_demand)} وحدة</title>
       </circle>`
     )
     .join('');
 
   return `
-    <svg viewBox="0 0 ${width} ${height}" width="100%" height="235" dir="ltr">
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="220" dir="ltr">
       ${gridLines.join('')}
-      <polygon points="${areaPoints}" fill="rgba(69, 240, 223, 0.08)" />
-      <polyline fill="none" stroke="#45f0df" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />
+      <polygon points="${areaPoints}" fill="rgba(232, 120, 23, 0.09)" />
+      <polyline fill="none" stroke="#e87817" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />
       ${dots}
       ${xLabels.join('')}
     </svg>
@@ -403,7 +458,7 @@ function renderMonthlySvgChart(data) {
 
 function renderEmvSvgChart(payoffRows, winners) {
   const width = 560;
-  const height = 195;
+  const height = 205;
   const padL = 70;
   const padR = 24;
   const padT = 22;
@@ -426,21 +481,21 @@ function renderEmvSvgChart(payoffRows, winners) {
       const valY = padT + ((maxVal - r.emv) / span) * plotH;
       const topY = Math.min(zeroY, valY);
       const h = Math.max(4, Math.abs(zeroY - valY));
-      const fill = isWinner ? '#45f0df' : r.emv >= 0 ? '#6b6ef9' : '#ff6b6b';
+      const fill = isWinner ? '#2cc58b' : r.emv >= 0 ? '#e87817' : '#e55353';
       const labelY = r.emv >= 0 ? topY - 7 : topY + h + 14;
-      const delay = (i * 0.08).toFixed(2);
+      const delay = (i * 0.06).toFixed(2);
       return `
-        <rect class="svg-pill-bar" style="animation-delay:${delay}s" x="${cx - barW / 2}" y="${topY}" width="${barW}" height="${h}" rx="8" fill="${fill}" />
+        <rect class="svg-pill-bar" style="animation-delay:${delay}s" x="${cx - barW / 2}" y="${topY}" width="${barW}" height="${h}" rx="7" fill="${fill}" />
         <text x="${cx}" y="${labelY}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${fill}">${fmtNum(r.emv)}</text>
-        <text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11.5" font-weight="${isWinner ? '800' : '600'}" fill="${isWinner ? '#45f0df' : '#cbd5e1'}">Q=${r.orderQty}</text>
+        <text x="${cx}" y="${height - 10}" text-anchor="middle" font-size="11.5" font-weight="${isWinner ? '700' : '500'}" fill="${isWinner ? '#2cc58b' : '#b4b5bc'}">Q=${r.orderQty}</text>
       `;
     })
     .join('');
 
   return `
-    <svg viewBox="0 0 ${width} ${height}" width="100%" height="190" dir="ltr">
-      <line x1="${padL}" y1="${zeroY}" x2="${width - padR}" y2="${zeroY}" stroke="#3e3e48" stroke-width="1.4" />
-      <text x="${padL - 8}" y="${zeroY + 4}" text-anchor="end" font-size="10.5" fill="#9395a5">0</text>
+    <svg viewBox="0 0 ${width} ${height}" width="100%" height="200" dir="ltr">
+      <line x1="${padL}" y1="${zeroY}" x2="${width - padR}" y2="${zeroY}" stroke="#3b3b40" stroke-width="1.4" />
+      <text x="${padL - 8}" y="${zeroY + 4}" text-anchor="end" font-size="10.5" fill="#7f8089">0</text>
       ${bars}
     </svg>
   `;
@@ -449,80 +504,140 @@ function renderEmvSvgChart(payoffRows, winners) {
 // ============================================================================
 // Tab 1: Overview
 // ============================================================================
+function renderOverviewTables(filterTerm = '') {
+  if (!state.overviewData) return;
+  document.getElementById('store-table-wrap').innerHTML = renderDataTable(
+    filterRowsByQuery(state.overviewData.byStore, filterTerm)
+  );
+  document.getElementById('regime-table-wrap').innerHTML = renderDataTable(
+    filterRowsByQuery(state.overviewData.byRegime, filterTerm)
+  );
+}
+
 async function loadOverview() {
   const data = await apiGet('/api/overview');
+  state.overviewData = data;
   const k = data.kpis;
   const totalFriction = k.total_waste_cost + k.total_stockout_cost;
 
-  const kpisHtml = [
+  const quickTiles = [
     {
-      tone: 'indigo',
-      icon: ICONS.layers,
-      label: 'إجمالي دورات التوريد',
-      value: fmtNum(k.total_cycles),
-      trendCls: 'kpi-trend-up',
-      trendText: '↗ 104 أسبوع',
-      sub: 'عبر 5 فروع و12 منتجًا'
-    },
-    {
-      tone: 'mint',
+      featured: true,
+      tab: 'decision',
       icon: ICONS.wallet,
-      label: 'إجمالي صافي الربح',
-      value: fmtEgp(k.total_net_profit),
-      trendCls: 'kpi-trend-up',
-      trendText: `↗ ${fmtEgp(k.total_revenue)}`,
-      sub: 'إيرادات المبيعات'
+      title: 'صافي الربح الكلي',
+      value: `${fmtCompact(k.total_net_profit)} EGP`
     },
     {
-      tone: 'sky',
-      icon: ICONS.activity,
-      label: 'كفاءة تلبية الطلب',
-      value: `${k.fill_rate_pct}%`,
-      trendCls: 'kpi-trend-up',
-      trendText: `↗ ${fmtNum(k.total_sold_units)}`,
-      sub: 'وحدة مباعة فعليًا'
+      featured: false,
+      tab: 'sql',
+      icon: ICONS.db,
+      title: 'تحليل SQL المباشر',
+      value: '5 Queries'
     },
     {
-      tone: 'coral',
+      featured: false,
+      tab: 'olap',
+      icon: ICONS.cube,
+      title: 'مكعب OLAP',
+      value: '4 Operations'
+    },
+    {
+      featured: false,
+      tab: 'decision',
+      icon: ICONS.matrix,
+      title: 'مصفوفة العوائد والندم',
+      value: 'EMV & Savage'
+    },
+    {
+      featured: false,
+      tab: 'decision',
       icon: ICONS.alert,
-      label: 'خسائر الفائض والنفاد',
-      value: fmtEgp(totalFriction),
-      trendCls: 'kpi-trend-down',
-      trendText: `↘ ${fmtEgp(k.total_waste_cost)}`,
-      sub: 'هدر وتخزين'
+      title: 'خسائر الفائض والنفاد',
+      value: `${fmtCompact(totalFriction)} EGP`
     },
     {
-      tone: 'gold',
-      icon: ICONS.box,
-      label: 'وحدات الطلب المفقود',
-      value: fmtNum(k.total_unmet_units),
-      trendCls: 'kpi-trend-down',
-      trendText: `${fmtNum(k.total_leftover_units)}`,
-      sub: 'فائض غير مباع'
+      featured: false,
+      tab: 'whatif',
+      icon: ICONS.sliders,
+      title: 'محاكي ماذا لو',
+      value: 'Sensitivity'
     }
-  ]
+  ];
+
+  document.getElementById('kpi-grid').innerHTML = quickTiles
     .map(
-      (item) => `
-      <div class="kpi-card">
+      (t) => `
+      <button class="qa-tile ${t.featured ? 'is-featured' : ''}" data-jump-tab="${t.tab}" type="button">
+        <div class="qa-ico">${t.icon}</div>
         <div>
-          <div class="kpi-label">${item.label}</div>
-          <div class="kpi-value">${item.value}</div>
-          <div class="kpi-sub">
-            <span class="${item.trendCls}">${item.trendText}</span>
-            <span>${item.sub}</span>
+          <div class="qa-title">${t.title}</div>
+          <div class="qa-value">${t.value}</div>
+        </div>
+      </button>`
+    )
+    .join('');
+
+  document.querySelectorAll('.qa-tile[data-jump-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.jumpTab));
+  });
+
+  document.getElementById('fillrate-gauge-box').innerHTML = renderOrangeRingHeroCard(k);
+  const heroJump = document.getElementById('orange-hero-jump');
+  if (heroJump) {
+    heroJump.addEventListener('click', () => switchTab('decision'));
+  }
+
+  const profitSeries = data.monthlyTrend.slice(-10).map((m) => m.net_profit);
+  const demandSeries = data.monthlyTrend.slice(-10).map((m) => m.total_demand);
+  const altSeries = data.monthlyTrend.slice(0, 10).map((m) => m.net_profit);
+
+  const statRows = [
+    {
+      tone: 'green',
+      icon: ICONS.trend,
+      value: fmtNum(k.total_sold_units),
+      caption: 'إجمالي الوحدات المباعة',
+      sparkColor: '#2cc58b',
+      series: profitSeries
+    },
+    {
+      tone: 'blue',
+      icon: ICONS.wallet,
+      value: `${(k.total_revenue / 1_000_000).toFixed(1)}M+`,
+      caption: 'إجمالي الإيرادات (ج.م)',
+      sparkColor: '#eab308',
+      series: demandSeries
+    },
+    {
+      tone: 'orchid',
+      icon: ICONS.box,
+      value: fmtNum(k.total_unmet_units),
+      caption: 'وحدات الطلب غير الملبى',
+      sparkColor: '#e55353',
+      series: altSeries
+    }
+  ];
+
+  document.getElementById('stats-stack').innerHTML = statRows
+    .map(
+      (row) => `
+      <div class="stat-row-card">
+        <div class="stat-left-info">
+          <div class="stat-badge-ico ${row.tone}">${row.icon}</div>
+          <div>
+            <div class="stat-num">${row.value}</div>
+            <div class="stat-caption">${row.caption}</div>
           </div>
         </div>
-        <div class="icon-box ${item.tone}">${item.icon}</div>
+        ${buildSmoothSparkline(row.series, row.sparkColor)}
       </div>`
     )
     .join('');
 
-  document.getElementById('kpi-grid').innerHTML = kpisHtml;
   document.getElementById('category-chart').innerHTML = renderCategoryPillChart(data.byCategory);
-  document.getElementById('fillrate-gauge-box').innerHTML = renderFillRateGauge(k, data.byRegime);
   document.getElementById('monthly-chart').innerHTML = renderMonthlySvgChart(data.monthlyTrend);
-  document.getElementById('store-table-wrap').innerHTML = renderDataTable(data.byStore);
-  document.getElementById('regime-table-wrap').innerHTML = renderDataTable(data.byRegime);
+  renderOverviewTables();
 }
 
 // ============================================================================
@@ -533,40 +648,77 @@ async function initSqlTab() {
   state.presets = presets;
   const listEl = document.getElementById('sql-preset-list');
   listEl.innerHTML = presets
-    .map((p) => {
+    .map((p, idx) => {
       const ar = SQL_PRESET_AR[p.id] || {};
       return `
-      <button class="preset-item ${p.id === state.activeSqlId ? 'active' : ''}" data-id="${p.id}">
-        <strong>${escapeHtml(ar.title || p.title)}</strong>
-        <span>${p.concepts.join(' · ')}</span>
+      <button class="sql-tile ${p.id === state.activeSqlId ? 'active' : ''}" data-id="${p.id}" type="button">
+        <div class="sql-tile-num">Q${idx + 1}</div>
+        <div>
+          <div class="sql-tile-title">${escapeHtml(ar.title || p.title)}</div>
+          <div class="sql-tile-tags">${p.concepts.join(' · ')}</div>
+        </div>
       </button>`;
     })
     .join('');
 
   listEl.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.preset-item');
+    const btn = e.target.closest('.sql-tile');
     if (!btn) return;
     await runSqlQuery(btn.dataset.id);
   });
+
+  const sqlFilter = document.getElementById('sql-table-filter');
+  if (sqlFilter) {
+    sqlFilter.addEventListener('input', (e) => {
+      document.getElementById('sql-results').innerHTML = renderDataTable(
+        filterRowsByQuery(state.activeSqlRows, e.target.value)
+      );
+    });
+  }
+
+  const copyBtn = document.getElementById('copy-sql-btn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const sqlText = document.getElementById('sql-code').textContent || '';
+      if (!sqlText) return;
+      try {
+        await navigator.clipboard.writeText(sqlText);
+        copyBtn.textContent = 'تم النسخ';
+        setTimeout(() => {
+          copyBtn.textContent = 'نسخ SQL';
+        }, 1400);
+      } catch {}
+    });
+  }
 
   await runSqlQuery(state.activeSqlId);
 }
 
 async function runSqlQuery(id) {
   state.activeSqlId = id;
-  document.querySelectorAll('.preset-item').forEach((el) => {
+  document.querySelectorAll('.sql-tile').forEach((el) => {
     el.classList.toggle('active', el.dataset.id === id);
   });
   const { preset, rows } = await apiGet(`/api/sql/run?id=${encodeURIComponent(id)}`);
+  state.activeSqlRows = rows;
+
   const ar = SQL_PRESET_AR[preset.id] || {};
   document.getElementById('sql-title').textContent = ar.title || preset.title;
   document.getElementById('sql-desc').textContent = ar.description || preset.description;
   document.getElementById('sql-concepts').innerHTML = preset.concepts
-    .map((c) => `<span class="badge badge-indigo">${escapeHtml(c)}</span>`)
+    .map((c) => `<span class="badge-pill">${escapeHtml(c)}</span>`)
     .join('');
   document.getElementById('sql-code').textContent = preset.sql;
   document.getElementById('sql-row-count').textContent = `${rows.length} صف`;
-  document.getElementById('sql-results').innerHTML = renderDataTable(rows);
+
+  const mRows = document.getElementById('sql-metric-rows');
+  const mConcepts = document.getElementById('sql-metric-concepts');
+  if (mRows) mRows.textContent = fmtNum(rows.length);
+  if (mConcepts) mConcepts.textContent = String(preset.concepts.length);
+
+  const filterEl = document.getElementById('sql-table-filter');
+  const filterQ = filterEl ? filterEl.value : '';
+  document.getElementById('sql-results').innerHTML = renderDataTable(filterRowsByQuery(rows, filterQ));
 }
 
 // ============================================================================
@@ -589,7 +741,7 @@ function renderOlapControls() {
           </select>
         </label>
         <div class="action-align">
-          <button id="olap-exec-btn" class="cta-pill-btn full-w">تنفيذ التجميع (Roll-up)</button>
+          <button id="olap-exec-btn" class="cta-orange-pill full-w" type="button">تنفيذ التجميع (Roll-up)</button>
         </div>
       </div>`;
   } else if (op === 'drilldown') {
@@ -616,7 +768,7 @@ function renderOlapControls() {
           <input id="olap-dd-filter" type="text" dir="ltr" placeholder="اتركه فارغًا لعرض الكل" />
         </label>
         <div class="action-align">
-          <button id="olap-exec-btn" class="cta-pill-btn full-w">تنفيذ التفصيل (Drill-down)</button>
+          <button id="olap-exec-btn" class="cta-orange-pill full-w" type="button">تنفيذ التفصيل (Drill-down)</button>
         </div>
       </div>`;
   } else if (op === 'slice') {
@@ -637,7 +789,7 @@ function renderOlapControls() {
           <select id="olap-slice-val"></select>
         </label>
         <div class="action-align">
-          <button id="olap-exec-btn" class="cta-pill-btn full-w">تنفيذ الشريحة (Slice)</button>
+          <button id="olap-exec-btn" class="cta-orange-pill full-w" type="button">تنفيذ الشريحة (Slice)</button>
         </div>
       </div>`;
     const dimSel = document.getElementById('olap-slice-dim');
@@ -690,16 +842,60 @@ function renderOlapControls() {
         </div>
       </div>
       <div style="margin-top: 14px;">
-        <button id="olap-exec-btn" class="cta-pill-btn">تنفيذ المكعب الفرعي (Dice)</button>
+        <button id="olap-exec-btn" class="cta-orange-pill" type="button">تنفيذ المكعب الفرعي (Dice)</button>
       </div>`;
   }
 
   document.getElementById('olap-exec-btn').addEventListener('click', executeOlap);
 }
 
+function renderOlapTableWithFilter(rows, filterQ = '') {
+  const filtered = filterRowsByQuery(rows, filterQ);
+  document.getElementById('olap-results').innerHTML = renderDataTable(filtered, {
+    rowClassFn: (row) => {
+      const vals = Object.values(row).join(' ');
+      return vals.includes('ALL ') ? 'subtotal-row' : '';
+    }
+  });
+}
+
+function renderOlapStatsSummary(op, rows) {
+  const box = document.getElementById('olap-stats-summary');
+  if (!box) return;
+  const colCount = rows.length > 0 ? Object.keys(rows[0]).length : 0;
+  const opNames = {
+    rollup: 'تجميع تصاعدي (Roll-up)',
+    drilldown: 'تفصيل تنازلي (Drill-down)',
+    slice: 'شريحة بُعد واحدة (Slice)',
+    dice: 'مكعب فرعي متعدد الأبعاد (Dice)'
+  };
+  box.innerHTML = `
+    <div class="stat-row-card">
+      <div class="stat-left-info">
+        <div class="stat-badge-ico orange">${ICONS.cube}</div>
+        <div>
+          <div class="stat-num">${fmtNum(rows.length)}</div>
+          <div class="stat-caption">${opNames[op] || op}</div>
+        </div>
+      </div>
+      <span class="status-pill-tag is-orange">${op.toUpperCase()}</span>
+    </div>
+    <div class="stat-row-card">
+      <div class="stat-left-info">
+        <div class="stat-badge-ico green">${ICONS.matrix}</div>
+        <div>
+          <div class="stat-num">${colCount} أعمدة</div>
+          <div class="stat-caption">أبعاد ومقاييس مستخرجة من المكعب</div>
+        </div>
+      </div>
+      <span class="status-pill-tag is-green">Star Schema</span>
+    </div>
+  `;
+}
+
 async function executeOlap() {
   const op = state.activeOlapOp;
-  let payload = { operation: op };
+  const payload = { operation: op };
 
   if (op === 'rollup') {
     payload.hierarchy = document.getElementById('olap-rollup-hierarchy').value;
@@ -720,15 +916,14 @@ async function executeOlap() {
   }
 
   const res = await apiPost('/api/olap', payload);
+  state.activeOlapRows = res.rows;
   document.getElementById('olap-op-badge').textContent = op.toUpperCase();
   document.getElementById('olap-sql').textContent = res.sql;
   document.getElementById('olap-row-count').textContent = `${res.rows.length} صف`;
-  document.getElementById('olap-results').innerHTML = renderDataTable(res.rows, {
-    rowClassFn: (row) => {
-      const vals = Object.values(row).join(' ');
-      return vals.includes('ALL ') ? 'subtotal-row' : '';
-    }
-  });
+  renderOlapStatsSummary(op, res.rows);
+
+  const olapFilter = document.getElementById('olap-table-filter');
+  renderOlapTableWithFilter(res.rows, olapFilter ? olapFilter.value : '');
 }
 
 function initOlapTab() {
@@ -740,6 +935,14 @@ function initOlapTab() {
       await executeOlap();
     });
   });
+
+  const olapFilter = document.getElementById('olap-table-filter');
+  if (olapFilter) {
+    olapFilter.addEventListener('input', (e) => {
+      renderOlapTableWithFilter(state.activeOlapRows, e.target.value);
+    });
+  }
+
   renderOlapControls();
   executeOlap();
 }
@@ -756,25 +959,60 @@ function parseAlternativesInput(str) {
 }
 
 function renderCriteriaCards(containerId, summary) {
-  const classMap = ['maximin', 'maximax', 'regret', 'emv'];
-  const badgeTone = ['gold', 'indigo', 'sky', 'mint'];
-  const iconList = [ICONS.alert, ICONS.activity, ICONS.layers, ICONS.wallet];
+  const toneClass = ['red', 'blue', 'orange', 'green'];
+  const iconList = [ICONS.alert, ICONS.trend, ICONS.matrix, ICONS.wallet];
   document.getElementById(containerId).innerHTML = summary
     .map(
       (c, i) => `
-      <div class="criterion-card ${classMap[i]}" style="animation-delay:${(i * 0.05).toFixed(2)}s">
+      <article class="criterion-card">
         <div class="criterion-head">
           <div>
             <div class="criterion-title">${escapeHtml(c.criterion)}</div>
             <div class="criterion-profile">${escapeHtml(c.riskProfile)}</div>
           </div>
-          <div class="icon-box ${badgeTone[i]}" style="width:36px;height:36px;border-radius:10px">${iconList[i]}</div>
+          <div class="criterion-ico ${toneClass[i]}">${iconList[i]}</div>
         </div>
         <div class="criterion-winner">طلب ${c.recommendedQty} وحدة</div>
         <div class="criterion-metric">${escapeHtml(c.metricLabel)}: <strong>${fmtEgp(c.metricValue)}</strong></div>
-      </div>`
+      </article>`
     )
     .join('');
+}
+
+function renderDecisionOrangeHero(model) {
+  const box = document.getElementById('dec-orange-hero');
+  if (!box) return;
+  const bestEmvRow = model.payoffRows.find((r) => r.orderQty === model.winners.emv) || model.payoffRows[0];
+  const emvVal = bestEmvRow ? bestEmvRow.emv : 0;
+  const r = 41;
+  const c = 2 * Math.PI * r;
+  const pct = Math.min(100, Math.max(25, Math.round(100 - (model.evpi / Math.max(1, Math.abs(emvVal))) * 100)));
+  const dash = (pct / 100) * c;
+
+  box.innerHTML = `
+    <div class="orange-hero-card" style="cursor:default;">
+      <div class="ring-wrap">
+        <svg viewBox="0 0 102 102" width="102" height="102">
+          <circle cx="51" cy="51" r="${r}" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="8" />
+          <circle
+            cx="51" cy="51" r="${r}"
+            fill="none"
+            stroke="#ffffff"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}"
+            transform="rotate(-90 51 51)"
+          />
+        </svg>
+        <div class="ring-center">Q*=${model.recommendation.recommendedOrderQty}</div>
+      </div>
+      <div>
+        <div class="orange-hero-num">${fmtNum(emvVal)}</div>
+        <div class="orange-hero-label">أفضل EMV (ج.م)</div>
+        <div class="orange-hero-sub">قيمة المعلومة الكاملة EVPI: ${fmtEgp(model.evpi)}</div>
+      </div>
+    </div>
+  `;
 }
 
 function renderPayoffMatrixTable(containerId, model, inspectable = true) {
@@ -909,6 +1147,7 @@ async function runDecisionAnalysis() {
   `;
 
   renderCriteriaCards('dec-criteria-cards', model.criteriaSummary);
+  renderDecisionOrangeHero(model);
   renderPayoffMatrixTable('payoff-matrix-wrap', model, true);
   renderRegretMatrixTable('regret-matrix-wrap', model);
   document.getElementById('emv-chart').innerHTML = renderEmvSvgChart(model.payoffRows, model.winners);
@@ -940,6 +1179,29 @@ function initDecisionTab() {
   document.getElementById('dec-run-btn').addEventListener('click', runDecisionAnalysis);
   prodSel.addEventListener('change', runDecisionAnalysis);
   storeSel.addEventListener('change', runDecisionAnalysis);
+
+  document.querySelectorAll('[data-matrix-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const view = btn.dataset.matrixView;
+      document.querySelectorAll('[data-matrix-view]').forEach((b) => b.classList.toggle('active', b === btn));
+      const payoffEl = document.getElementById('payoff-section-block');
+      const regretEl = document.getElementById('regret-section-block');
+      const hintEl = document.getElementById('matrix-hint-badge');
+      if (view === 'payoff') {
+        payoffEl.style.display = 'block';
+        regretEl.style.display = 'none';
+        if (hintEl) hintEl.textContent = 'اضغط على أي خلية لشرح المعادلة';
+      } else if (view === 'regret') {
+        payoffEl.style.display = 'none';
+        regretEl.style.display = 'block';
+        if (hintEl) hintEl.textContent = 'معيار Savage: تقليل أقصى ندم ممكن';
+      } else {
+        payoffEl.style.display = 'block';
+        regretEl.style.display = 'block';
+        if (hintEl) hintEl.textContent = 'اضغط على أي خلية لشرح المعادلة';
+      }
+    });
+  });
 
   runDecisionAnalysis();
 }
@@ -1010,6 +1272,7 @@ function initWhatIfTab() {
   ['sim-price', 'sim-cost', 'sim-holding', 'sim-penalty', 'sim-plow', 'sim-pmed', 'sim-phigh'].forEach(
     (id) => {
       document.getElementById(id).addEventListener('input', () => {
+        document.querySelectorAll('[data-scenario]').forEach((b) => b.classList.remove('active'));
         updateSliderLabels();
         runWhatIf();
       });
@@ -1019,6 +1282,7 @@ function initWhatIfTab() {
   document.querySelectorAll('[data-scenario]').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (!state.decisionResult) return;
+      document.querySelectorAll('[data-scenario]').forEach((b) => b.classList.toggle('active', b === btn));
       const base = state.decisionResult;
       const sc = btn.dataset.scenario;
       if (sc === 'base') {
@@ -1045,23 +1309,80 @@ function initWhatIfTab() {
 }
 
 // ============================================================================
-// Bootstrap & Tabs
+// Bootstrap & Navigation
 // ============================================================================
 function switchTab(tabName) {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === tabName);
+    const isActive = btn.dataset.tab === tabName;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
   });
   document.querySelectorAll('.tab-panel').forEach((panel) => {
     panel.classList.toggle('active', panel.id === `tab-${tabName}`);
   });
+  const meta = TAB_META_AR[tabName];
+  if (meta) {
+    const titleEl = document.getElementById('workspace-title');
+    const crumbEl = document.getElementById('workspace-crumb');
+    if (titleEl) titleEl.textContent = meta.title;
+    if (crumbEl) crumbEl.textContent = meta.crumb;
+  }
 }
 
 async function bootstrap() {
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
+
+  const railToggle = document.getElementById('rail-toggle-btn');
+  const shell = document.getElementById('shell-layout');
+  if (railToggle && shell) {
+    railToggle.addEventListener('click', () => {
+      shell.classList.toggle('rail-expanded');
+    });
+  }
+
   document.getElementById('jump-to-decision').addEventListener('click', () => switchTab('decision'));
   document.getElementById('quick-optimize-btn').addEventListener('click', () => switchTab('decision'));
+
+  document.querySelectorAll('[data-overview-table]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.overviewTable;
+      state.activeOverviewTable = target;
+      document.querySelectorAll('[data-overview-table]').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+      });
+      document.getElementById('store-table-wrap').style.display = target === 'stores' ? 'block' : 'none';
+      document.getElementById('regime-table-wrap').style.display = target === 'regimes' ? 'block' : 'none';
+    });
+  });
+
+  const tableFilter = document.getElementById('overview-table-filter');
+  if (tableFilter) {
+    tableFilter.addEventListener('input', (e) => {
+      renderOverviewTables(e.target.value);
+    });
+  }
+
+  const globalSearch = document.getElementById('global-search-input');
+  if (globalSearch) {
+    globalSearch.addEventListener('change', (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      if (!val) return;
+      if (val.includes('sql')) switchTab('sql');
+      else if (val.includes('olap')) switchTab('olap');
+      else if (val.includes('قرار') || val.includes('decision') || val.includes('payoff')) switchTab('decision');
+      else if (val.includes('ماذا') || val.includes('what')) switchTab('whatif');
+      else if (val.includes('عامة') || val.includes('فروع')) switchTab('overview');
+      else {
+        switchTab('overview');
+        if (tableFilter) {
+          tableFilter.value = e.target.value;
+          renderOverviewTables(e.target.value);
+        }
+      }
+    });
+  }
 
   state.catalog = await apiGet('/api/catalog');
   await loadOverview();
@@ -1075,6 +1396,6 @@ bootstrap().catch((err) => {
   console.error('Failed to initialize DSS UI:', err);
   document.body.insertAdjacentHTML(
     'afterbegin',
-    `<div style="background:#3b1a1f;color:#ffb4b4;padding:12px 24px;font-weight:700;">حدث خطأ أثناء تحميل النظام: ${escapeHtml(err.message)}</div>`
+    `<div style="background:#2b1518;color:#ffb4b4;padding:12px 24px;font-weight:700;border-bottom:1px solid #e55353;">حدث خطأ أثناء تحميل النظام: ${escapeHtml(err.message)}</div>`
   );
 });
